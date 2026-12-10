@@ -1,8 +1,8 @@
 {
-  "*.{js,jsx,mjs,cjs}": [
+  "*.{js,jsx,mjs,cjs,ts,tsx,mts}": [
     "eslint --fix",
     "prettier --write",
     "vitest related --run --passWithNoTests"
   ],
-  "!(*.js|*.jsx|*.mjs|*.cjs)": "prettier --write --ignore-unknown"
+  "!(*.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.mts)": "prettier --write --ignore-unknown"
 }

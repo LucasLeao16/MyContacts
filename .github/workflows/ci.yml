@@ -21,6 +21,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm format:check
       - run: pnpm test
       # O build não precisa de banco: DATABASE_URL só é lida em execução.
