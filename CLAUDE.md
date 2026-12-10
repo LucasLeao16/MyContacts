@@ -2,7 +2,7 @@
 
 Agenda de contatos com categorias. Monorepo com dois projetos independentes:
 
-- `Api/`: API REST em Node.js + Express + PostgreSQL (driver `pg`, SQL puro, sem ORM). CommonJS.
+- `Api/`: API REST em Node.js + Express 5 + PostgreSQL (driver `pg`, SQL puro, sem ORM). CommonJS.
 - `Frontend/`: SPA em React + styled-components + React Router. Hoje usa Create React App (`react-scripts`).
 
 ## Como rodar
@@ -25,7 +25,9 @@ Agenda de contatos com categorias. Monorepo com dois projetos independentes:
 - `routes.js`: todas as rotas (`/contacts`, `/categories`).
 - `app/controllers`: validação da requisição e resposta HTTP.
 - `app/repositories`: acesso ao banco via `database/index.js` (`query(sql, values)`).
-- `app/middlewares`: `cors` e `errorHandler`.
+- `app/middlewares`: `cors` e `errorHandler`. Handlers async não precisam de try/catch: o Express 5
+  envia rejeições ao `errorHandler` (4xx do Express repassados, demais viram 500 em JSON).
+- No Express 5, `request.body` é `undefined` sem corpo JSON: desestruture com `request.body ?? {}`.
 
 **Frontend** (`Frontend/src`)
 - `pages/<Pagina>/index.js` + `use<Pagina>.js`: a lógica da página fica no hook, o JSX no componente.
@@ -64,7 +66,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 |------|-----------|--------|
 | 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | feita |
 | 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
-| 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | pendente |
+| 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | feita |
 | 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
 | 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/` | pendente |
 | 5 | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps | pendente |
