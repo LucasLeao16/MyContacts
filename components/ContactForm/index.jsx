@@ -1,11 +1,15 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
+import { contactSchema } from "@/lib/schemas/contact";
+import formatPhone from "@/utils/formatPhone";
+
 import Button from "../Button";
 import FormGroup from "../FormGroup";
 import Input from "../Input";
 import Select from "../Select";
-
-import useContactForm from "./useContactForm";
 
 // As categorias vêm do Server Component da página; defaultValues preenche a edição.
 export default function ContactForm({
@@ -15,77 +19,84 @@ export default function ContactForm({
   onSubmit,
 }) {
   const {
+    register,
     handleSubmit,
-    getErrorMessageByFieldName,
-    name,
-    handleNameChange,
-    isSubmitting,
-    email,
-    handleEmailChange,
-    phone,
-    handlePhoneChange,
-    categoryId,
-    setCategoryId,
-    isFormValid,
-  } = useContactForm(defaultValues, onSubmit);
+    formState: { errors, isValid, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(contactSchema),
+    mode: "onChange",
+    defaultValues: {
+      name: defaultValues?.name ?? "",
+      email: defaultValues?.email ?? "",
+      phone: formatPhone(defaultValues?.phone ?? ""),
+      categoryId: defaultValues?.categoryId ?? "",
+    },
+  });
+
+  const emailField = register("email");
+  const phoneField = register("phone");
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <FormGroup error={getErrorMessageByFieldName("name")}>
-        <Input
-          aria-label="Nome"
-          error={Boolean(getErrorMessageByFieldName("name"))}
-          placeholder="Nome *"
-          value={name}
-          onChange={handleNameChange}
-          disabled={isSubmitting}
-        />
-      </FormGroup>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      {/* O fieldset desabilita todos os campos enquanto a Server Action roda. */}
+      <fieldset disabled={isSubmitting} className="contents">
+        <FormGroup error={errors.name?.message}>
+          <Input
+            aria-label="Nome"
+            error={Boolean(errors.name)}
+            placeholder="Nome *"
+            {...register("name")}
+          />
+        </FormGroup>
 
-      <FormGroup error={getErrorMessageByFieldName("email")}>
-        <Input
-          type="email"
-          aria-label="Email"
-          error={Boolean(getErrorMessageByFieldName("email"))}
-          placeholder="Email"
-          value={email}
-          onChange={handleEmailChange}
-          disabled={isSubmitting}
-        />
-      </FormGroup>
+        <FormGroup error={errors.email?.message}>
+          <Input
+            type="email"
+            aria-label="Email"
+            error={Boolean(errors.email)}
+            placeholder="Email"
+            {...emailField}
+            onChange={(event) => {
+              event.target.value = event.target.value.toLowerCase();
+              return emailField.onChange(event);
+            }}
+          />
+        </FormGroup>
 
-      <FormGroup>
-        <Input
-          type="tel"
-          aria-label="Telefone"
-          placeholder="Telefone"
-          value={phone}
-          onChange={handlePhoneChange}
-          maxLength={15}
-          disabled={isSubmitting}
-        />
-      </FormGroup>
+        <FormGroup>
+          <Input
+            type="tel"
+            aria-label="Telefone"
+            placeholder="Telefone"
+            maxLength={15}
+            {...phoneField}
+            onChange={(event) => {
+              event.target.value = formatPhone(event.target.value);
+              return phoneField.onChange(event);
+            }}
+          />
+        </FormGroup>
 
-      <FormGroup>
-        <Select
-          aria-label="Categoria"
-          value={categoryId}
-          onChange={(event) => setCategoryId(event.target.value)}
-          disabled={isSubmitting}
-        >
-          <option value="">Sem categoria</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </Select>
-      </FormGroup>
+        <FormGroup>
+          <Select aria-label="Categoria" {...register("categoryId")}>
+            <option value="">Sem categoria</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </Select>
+        </FormGroup>
+      </fieldset>
 
       <Button
         type="submit"
         className="mt-2 w-full"
-        disabled={!isFormValid}
+        disabled={!isValid}
         isLoading={isSubmitting}
       >
         {buttonLabel}

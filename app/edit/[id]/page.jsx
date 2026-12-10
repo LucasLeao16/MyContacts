@@ -5,7 +5,7 @@ import FormSkeleton from "@/components/FormSkeleton";
 import PageHeader from "@/components/PageHeader";
 import { getCategories } from "@/lib/data/categories";
 import { getContactById } from "@/lib/data/contacts";
-import isValidUUID from "@/utils/isValidUUID";
+import { isValidId } from "@/lib/schemas/contact";
 
 import EditContactView from "./EditContactView";
 
@@ -29,7 +29,7 @@ export default function Page({ params }) {
 
 async function EditContact({ params }) {
   const { id } = await params;
-  if (!isValidUUID(id)) {
+  if (!isValidId(id)) {
     notFound();
   }
 
