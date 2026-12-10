@@ -1,0 +1,28 @@
+# dependências
+node_modules/
+
+# next.js
+/.next/
+/out/
+/build/
+next-env.d.ts
+*.tsbuildinfo
+
+# testes
+/coverage/
+
+# variáveis de ambiente (só o exemplo é versionado)
+.env*
+!.env.example
+
+# logs
+npm-debug.log*
+pnpm-debug.log*
+
+# SO / editores / deploy
+.DS_Store
+Thumbs.db
+*.pem
+.idea/
+.vscode/
+.vercel

@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+node_modules/
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+# Gerado e reescrito pelo `next dev`
+AGENTS.md
