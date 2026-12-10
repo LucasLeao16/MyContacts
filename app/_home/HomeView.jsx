@@ -12,7 +12,7 @@ import {
 import Loader from "@/components/Loader";
 import Modal from "@/components/Modal";
 import { deleteContactAction } from "@/lib/actions/contacts";
-import toast from "@/lib/toast";
+import { toast } from "sonner";
 
 import ContactsList from "./components/ContactsList";
 import EmptyList from "./components/EmptyList";
@@ -62,17 +62,14 @@ export default function HomeView({ contacts, orderBy }) {
       try {
         const result = await deleteContactAction(contactBeingDeleted.id);
         if (!result.ok) {
-          toast({ type: "danger", text: result.error });
+          toast.error(result.error);
           return;
         }
         // A Server Action revalida "/": a lista chega atualizada do servidor.
         setIsDeleteModalVisible(false);
-        toast({ type: "success", text: "Contato excluído com sucesso!" });
+        toast.success("Contato excluído com sucesso!");
       } catch {
-        toast({
-          type: "danger",
-          text: "Ocorreu um erro ao excluir o contato!",
-        });
+        toast.error("Ocorreu um erro ao excluir o contato!");
       }
     });
   }

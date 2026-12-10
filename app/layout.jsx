@@ -1,7 +1,7 @@
 import { Sora } from "next/font/google";
 
 import Header from "@/components/Header";
-import ToastContainer from "@/components/Toast/ToastContainer";
+import Toaster from "@/components/Toaster";
 
 import "./globals.css";
 
@@ -19,7 +19,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={`${sora.variable} antialiased`}>
       <body>
-        <ToastContainer />
+        <Toaster />
         <div className="mx-auto w-full max-w-[500px] px-4">
           <Header />
           {children}

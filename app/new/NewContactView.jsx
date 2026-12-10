@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import ContactForm from "@/components/ContactForm";
 import { createContactAction } from "@/lib/actions/contacts";
-import toast from "@/lib/toast";
+import { toast } from "sonner";
 
 export default function NewContactView({ categories }) {
   // Trocar a key remonta o formulário, limpando os campos após o cadastro.
@@ -14,21 +14,13 @@ export default function NewContactView({ categories }) {
     try {
       const result = await createContactAction(contact);
       if (!result.ok) {
-        toast({ type: "danger", text: result.error, duration: 3000 });
+        toast.error(result.error);
         return;
       }
       setFormKey((key) => key + 1);
-      toast({
-        type: "success",
-        text: "Contato cadastrado com sucesso!",
-        duration: 3000,
-      });
+      toast.success("Contato cadastrado com sucesso!");
     } catch {
-      toast({
-        type: "danger",
-        text: "Ocorreu um erro ao cadastrar o contato!",
-        duration: 3000,
-      });
+      toast.error("Ocorreu um erro ao cadastrar o contato!");
     }
   }
 

@@ -2,28 +2,20 @@
 
 import ContactForm from "@/components/ContactForm";
 import { updateContactAction } from "@/lib/actions/contacts";
-import toast from "@/lib/toast";
+import { toast } from "sonner";
 
 export default function EditContactView({ contact, categories }) {
   async function handleSubmit(values) {
     try {
       const result = await updateContactAction(contact.id, values);
       if (!result.ok) {
-        toast({ type: "danger", text: result.error, duration: 3000 });
+        toast.error(result.error);
         return;
       }
       // A Server Action revalida a rota: o título "Editar <nome>" vem atualizado.
-      toast({
-        type: "success",
-        text: "Contato editado com sucesso!",
-        duration: 3000,
-      });
+      toast.success("Contato editado com sucesso!");
     } catch {
-      toast({
-        type: "danger",
-        text: "Ocorreu um erro ao editar o contato!",
-        duration: 3000,
-      });
+      toast.error("Ocorreu um erro ao editar o contato!");
     }
   }
 
