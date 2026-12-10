@@ -15,7 +15,7 @@ Agenda de contatos com categorias. Monorepo com dois projetos independentes:
 3. **Frontend:** `cd Frontend && npm install && npm start` → http://localhost:3000.
 
 > O Frontend aponta para `http://localhost:3001`, fixo em `Frontend/src/services/*Service.js`.
-> Isso vai para `VITE_API_URL` na Fase 3.
+> Isso vai para `NEXT_PUBLIC_API_URL` na Fase 4 (migração para Next.js).
 
 ## Arquitetura
 
@@ -44,19 +44,30 @@ Agenda de contatos com categorias. Monorepo com dois projetos independentes:
 
 Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 
+### Decisões tomadas
+- **Estrutura final:** monorepo com workspace pnpm, `apps/api` (Express) e `apps/web` (Next.js).
+  Cada app tem seu `package.json`; lockfile único (`pnpm-lock.yaml`) na raiz.
+- **Deploy separado** de cada app: o web conhece a API só por `NEXT_PUBLIC_API_URL`, a API conhece
+  o web só por `CORS_ORIGIN`. Nada de importar código entre apps (código compartilhado vai em `packages/`).
+- **Frontend migra de CRA para Next.js** (no lugar do Vite, para seguir o padrão dos outros projetos
+  do autor). O Express continua como API separada: o Next é só o front.
+- **Stack do web**, igual ao projeto `agentes_ia_tabnews`: Next 16 (App Router), React 19,
+  JavaScript (`.jsx`), ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
+  Prettier, husky + lint-staged, Vitest.
+
 | Fase | Descrição | Status |
 |------|-----------|--------|
-| 0 | Branch + CLAUDE.md + validação manual do fluxo atual | em andamento |
+| 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | em andamento |
 | 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
 | 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | pendente |
-| 3 | Frontend: migrar de CRA para Vite (`VITE_API_URL`), React 18.3.1, styled-components 6.7 | pendente |
-| 3.5 | pnpm: workspace na raiz (`pnpm-workspace.yaml`), `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
-| 4 | Frontend: React 19 (remover `defaultProps` e `forwardRef`) + React Router 7; decidir o futuro do `prop-types` | pendente |
-| 5 | ESLint 9+ com flat config (`eslint.config.js`) + Prettier nos dois projetos | pendente |
-| 6 | Limpeza: renomear `utilits/`, `useErros`, `useSafeAsyncaction`, `isValidUUUID`; remover comentários obsoletos; padronizar aspas na API; escrever o README | pendente |
-| — | Opcional: TypeScript, testes (Vitest/Supertest), Docker Compose para o Postgres | — |
+| 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
+| 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; decidir a estilização; apagar `Frontend/` | pendente |
+| 5 | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps | pendente |
+| 6 | Limpeza: renomear `utilits/`, `useErros`, `useSafeAsyncaction`, `isValidUUUID`; remover comentários obsoletos; padronizar aspas na API; escrever o README (setup + deploy) | pendente |
+| — | Opcional: TypeScript, testes (Vitest + Supertest na API) | — |
 
 Observações:
-- O pnpm fica **depois** do Vite, porque o CRA quebra com o `node_modules` estrito do pnpm.
+- O `Frontend/` (CRA) fica **fora** do workspace pnpm até ser substituído na Fase 4, porque o CRA
+  quebra com o `node_modules` estrito do pnpm.
 - O Node local é o v26, que não traz o corepack: instale o pnpm com `npm i -g pnpm`.
-- Hoje não existe configuração de ESLint nem de Prettier no repositório (só as dependências).
+- styled-components no App Router só roda em Client Components e exige um registry para o SSR.
