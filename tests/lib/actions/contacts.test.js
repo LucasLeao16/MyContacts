@@ -13,7 +13,7 @@ import {
   createContactAction,
   deleteContactAction,
   updateContactAction,
-} from "./contacts";
+} from "@/lib/actions/contacts";
 
 // Sem banco: a camada de dados e o cache do Next são substituídos por mocks.
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

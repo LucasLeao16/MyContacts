@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contactSchema, isValidId } from "./contact";
+import { contactSchema, isValidId } from "@/lib/schemas/contact";
 
 const UUID = "8f14e45f-ceea-467f-a0e6-5f9b2c3d4e5a";
 

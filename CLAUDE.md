@@ -94,9 +94,9 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Idioma: documentação, comentários e **mensagens de commit em português**, no presente
   (ex.: "Atualiza pg para 8.23", "Remove express-async-errors").
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
-- **Testes:** Vitest (`vitest.config.mjs`, setup em `vitest.setup.mjs` com jest-dom e `cleanup`).
-  `pnpm test` roda uma vez; `pnpm test:watch` observa. Arquivos `*.test.js(x)` ao lado do código
-  testado. Ambiente `node` por padrão; testes de componente começam com
+- **Testes:** Vitest (`vitest.config.mjs`, setup em `tests/setup.mjs` com jest-dom e `cleanup`).
+  `pnpm test` roda uma vez; `pnpm test:watch` observa. Todos os testes ficam em `tests/`,
+  espelhando a estrutura do código (ex.: `tests/lib/actions/contacts.test.js`), e importam com `@/`. Ambiente `node` por padrão; testes de componente começam com
   `// @vitest-environment jsdom` e usam Testing Library + `user-event`. Server Actions são testadas
   com `vi.mock` em `lib/data/*` e `next/cache` (sem banco). Componentes `async` (Server Components)
   não são suportados pelo Vitest: ficam para E2E. Mudanças de interface ainda pedem validação

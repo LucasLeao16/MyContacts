@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import ContactForm from ".";
+import ContactForm from "@/components/ContactForm";
 
 const categories = [
   { id: "c4ca4238-a0b9-4382-8dcc-509a6f75849b", name: "Família" },

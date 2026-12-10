@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import formatPhone from "./formatPhone";
+import formatPhone from "@/utils/formatPhone";
 
 describe("formatPhone", () => {
   it("formata celular com 11 dígitos", () => {
