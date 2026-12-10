@@ -1,27 +1,17 @@
-"use client";
-
-import useAnimatedUnmount from "@/hooks/useAnimatedUnmount";
-
-import ReactPortal from "./ReactPortal";
 import Spinner from "./Spinner";
 
+// Overlay de carregamento só com CSS: `fixed` cobre a tela sem portal (e o Next o
+// oculta junto com a página), e transition-discrete + starting: animam a entrada
+// e a saída mesmo com a troca de display.
 export default function Loader({ isLoading }) {
-  const { shouldRender, handleAnimationEnd } = useAnimatedUnmount(isLoading);
-
-  if (!shouldRender) {
-    return null;
-  }
-
   return (
-    <ReactPortal containerId="loader-root">
-      <div
-        onAnimationEnd={handleAnimationEnd}
-        className={`fixed inset-0 flex items-center justify-center bg-background/70 ${
-          isLoading ? "animate-fade-in" : "animate-[fade-out_0.3s_forwards]"
-        }`}
-      >
-        <Spinner size={90} />
-      </div>
-    </ReactPortal>
+    <div
+      aria-hidden={!isLoading}
+      className={`fixed inset-0 z-50 items-center justify-center bg-background/70 transition-[opacity,display] transition-discrete duration-300 starting:opacity-0 ${
+        isLoading ? "flex opacity-100" : "hidden opacity-0"
+      }`}
+    >
+      <Spinner size={90} />
+    </div>
   );
 }
