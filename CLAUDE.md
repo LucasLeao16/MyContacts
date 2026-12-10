@@ -41,9 +41,11 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
   reload) e `query(sql, values)`. Marcado com `server-only`.
 - `lib/data/`: consultas (`contacts.js`, `categories.js`), também `server-only`. Convertem as
   linhas do banco (snake_case) para o domínio (camelCase, `category: { id, name }`).
+- `lib/schemas/contact.js`: schema **zod** do contato (`contactSchema`) e validação de id
+  (`isValidId`, `z.guid()`), compartilhados entre o formulário e as Server Actions.
 - `lib/actions/contacts.js` (`"use server"`): `createContactAction`, `updateContactAction`,
-  `deleteContactAction`. Validam tudo de novo no servidor (nome obrigatório, e-mail válido e único,
-  categoria existente, UUID) porque Server Actions aceitam POST direto. Retornam
+  `deleteContactAction`. Reaplicam o `contactSchema` e checam o banco (e-mail único, categoria
+  existente) porque Server Actions aceitam POST direto. Retornam
   `{ ok: true }` ou `{ ok: false, error }` (mensagem para o toast); erros inesperados são lançados.
 - `app/page.jsx`, `app/new/page.jsx`, `app/edit/[id]/page.jsx`: Server Components que buscam os
   dados dentro de `<Suspense>` e passam para a view cliente ao lado (`HomeView`, `NewContactView`,
@@ -51,11 +53,14 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
   cliente. Id inválido/inexistente chama `notFound()` (`app/edit/[id]/not-found.jsx`).
 - `app/error.jsx`: erro de renderização (ex.: banco fora do ar) com "Tentar novamente" (`retry()`).
 - `components/`: componentes compartilhados, estilizados só com classes Tailwind. Estilo comum de
-  campos em `components/fieldStyles.js`. `ContactForm` recebe `categories` e `defaultValues` por
-  prop; para limpá-lo após cadastrar, troque a `key`.
+  campos em `components/fieldStyles.js`. `ContactForm` usa **react-hook-form** com
+  `zodResolver(contactSchema)` (`mode: "onChange"`); recebe `categories` e `defaultValues` por prop;
+  para limpá-lo após cadastrar, troque a `key`. `Modal` é um **Radix AlertDialog** (foco preso, Esc,
+  animação via `data-state`). Toasts com **sonner**: `toast.success`/`toast.error` de `"sonner"`,
+  visual do tema no `components/Toaster.jsx` (renderizado no layout).
 - `app/globals.css`: tokens do tema no `@theme` (cores `primary`, `danger`, `success`, `gray-*`,
   sombras `shadow-card`/`shadow-toast`, animações `animate-*`) e a utility `spinner`.
-- `hooks/`, `lib/` (`EventManager` + `toast`), `utils/`, `db/schema.sql`.
+- `hooks/` (`useAnimatedUnmount`, `useIsClient`), `utils/formatPhone.js` (máscara), `db/schema.sql`.
 - Sem prop-types: o React 19 não valida mais `propTypes`.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
@@ -67,7 +72,8 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
   estado de cliente é preservado; estado transitório (ex.: modal aberto) deve ser resetado na
   limpeza de um `useLayoutEffect`. Após uma mutação, `revalidatePath` atualiza as rotas afetadas.
 - O React não oculta conteúdo de portais: o `ReactPortal` se esconde sozinho quando a página fica
-  oculta. Overlays (Loader, Modal) devem sempre usar o `ReactPortal`.
+  oculta. Overlays próprios (ex.: `Loader`) devem usar o `ReactPortal`. Overlays de bibliotecas
+  (Radix) usam o portal delas: feche-os na limpeza de um `useLayoutEffect` (como o modal da Home).
 - Regra `react-hooks/set-state-in-effect`: não chame `setState` de forma síncrona no corpo de um
   efeito; atualize em callbacks (`.then`, eventos) ou nos handlers que disparam a ação.
 - Client Components também renderizam no servidor: nada de `document`/`window` no render
@@ -121,7 +127,9 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
       removido. Resolve de quebra os itens de limpeza da API (`isValidUUUID`, `?orderBy` repetido,
       comentários obsoletos) e remove o `HttpClient` com atraso artificial.
 - [x] **7.** Estrutura achatada: `apps/web` movido para a raiz, sem workspace nem `apps/`.
-- [ ] **8.** README (setup + deploy).
+- [x] **8.** Dependências no lugar de código próprio: sonner (toasts), zod + react-hook-form
+      (formulário e validação compartilhada com as Server Actions), Radix AlertDialog (modal).
+- [ ] **9.** README (setup + deploy).
 - [ ] **Opcional:** TypeScript, testes (Vitest), migrations em vez do `schema.sql`.
 
 Observações:
