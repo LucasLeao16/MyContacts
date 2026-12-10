@@ -7,8 +7,10 @@ Agenda de contatos com categorias. Monorepo com dois projetos independentes:
 
 ## Como rodar
 
-1. **Banco:** PostgreSQL local em `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts`.
-   O schema fica em `Api/src/database/schema.sql` (usa a extensão `uuid-ossp`).
+1. **Banco:** `docker compose up -d` na raiz sobe o PostgreSQL 17 em `localhost:5432`
+   (usuário/senha `root`/`root`, banco `mycontacts`). O `Api/src/database/schema.sql` é aplicado
+   automaticamente só na primeira subida (volume `db-data` vazio). Para recriar do zero:
+   `docker compose down -v && docker compose up -d`.
 2. **API:** `cd Api && cp .env.example .env && npm install && npm start` → http://localhost:3001 (nodemon).
    A configuração (porta, origem do CORS e conexão do banco) vem do `Api/.env`, carregado com
    `process.loadEnvFile` em `src/index.js`. Variáveis já definidas no ambiente têm prioridade.
@@ -60,7 +62,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 
 | Fase | Descrição | Status |
 |------|-----------|--------|
-| 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | em andamento |
+| 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | feita |
 | 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
 | 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | pendente |
 | 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
@@ -70,6 +72,14 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 | — | Opcional: TypeScript, testes (Vitest + Supertest na API) | — |
 
 Observações:
+- **Referência para a Fase 4** (validado na Fase 0, o novo web deve se comportar igual): listar com
+  contagem, ordenar por nome (asc/desc), buscar por nome, estado "nenhum resultado", criar (máscara de
+  telefone, botão desabilitado sem nome), editar (título "Editar <nome>"), excluir com modal de
+  confirmação, toasts de sucesso/erro, tela de erro com "Tentar novamente".
+- **Problemas do Frontend atual a corrigir na Fase 4:** props não-DOM vazando para o HTML
+  (`isLeaving`, `justifyContent`, `orderBy`, `danger`); propTypes errados (`email` obrigatório mas
+  pode ser `null`, `contactBeingDeleted` obrigatório mas começa `undefined`); typo "dejsa" no modal;
+  toasts misturando inglês e português ("Contact edited successfully!").
 - O `Frontend/` (CRA) fica **fora** do workspace pnpm até ser substituído na Fase 4, porque o CRA
   quebra com o `node_modules` estrito do pnpm.
 - O Node local é o v26, que não traz o corepack: instale o pnpm com `npm i -g pnpm`.
