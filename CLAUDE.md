@@ -89,6 +89,13 @@ pnpm dev                                    # API (:3001) e web (:3000) em paral
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
 - Não há testes automatizados: validar manualmente no navegador (ver "Fluxo de referência" abaixo).
 - Textos da interface em português.
+- **Lint e formatação:** `pnpm lint` (ESLint em todos os apps) e `pnpm format` / `pnpm format:check`
+  (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
+  Cada app tem seu `eslint.config.mjs` (API: `@eslint/js` + globals do Node; web: + `eslint-config-next`),
+  ambos com `eslint-config-prettier`. Parâmetros não usados começam com `_` (ex.: `_next`).
+- **Hook de pre-commit** (husky): `lint-staged` roda ESLint `--fix` + Prettier só nos arquivos
+  staged, com um `.lintstagedrc.json` por app. Não pule o hook com `--no-verify`.
+- Fim de linha LF em todo o repositório (`.gitattributes`).
 
 ## Plano de refatoração e atualização de dependências
 
@@ -109,16 +116,18 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
   `assets/styles/themes/default.js` vira tokens no `@theme` do `globals.css` (ex.: `bg-primary`).
   Cada `styles.js` é reescrito como classes no JSX; padrões repetidos viram componentes, não `@apply`.
 
-| Fase | Descrição                                                                                                                                                                                                                                                                                                                        | Status   |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 0    | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual                                                                                                                                                                                                                                         | feita    |
-| 1    | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example`                                                                                                                                                                                                        | feita    |
-| 2    | API: Express 5, remover `express-async-errors`, revisar `errorHandler`                                                                                                                                                                                                                                                           | feita    |
-| 3    | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager`                                                                                                                                                                   | feita    |
-| 4    | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/`                                                            | feita    |
-| 5    | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps                                                                                                                                                                                                                                                                | pendente |
-| 6    | Limpeza: renomear `isValidUUUID` na API (os nomes do web já foram corrigidos na Fase 4); tratar `?orderBy` repetido (vira array e gera 500); remover comentários obsoletos; padronizar aspas na API; avaliar remover o atraso artificial do `HttpClient`; `.gitattributes` para fim de linha; escrever o README (setup + deploy) | pendente |
-| —    | Opcional: TypeScript, testes (Vitest + Supertest na API)                                                                                                                                                                                                                                                                         | —        |
+### Fases
+
+- [x] **0.** Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual.
+- [x] **1.** API: atualizações seguras (`pg`, `nodemon`) + `.env` (banco, porta, origem CORS) + `.env.example`.
+- [x] **2.** API: Express 5, sem `express-async-errors`, `errorHandler` revisado.
+- [x] **3.** Monorepo: `apps/api`, workspace pnpm, `package.json` da raiz, lockfile único, `packageManager`.
+- [x] **4.** Web em Next.js + Tailwind (`apps/web`), `Frontend/` (CRA) removido.
+- [x] **5.** ESLint 9 flat config nos dois apps, Prettier na raiz, husky + lint-staged, `.gitattributes` (LF).
+- [ ] **6.** Limpeza: renomear `isValidUUUID` na API; tratar `?orderBy` repetido (vira array e gera
+      500); remover comentários obsoletos nos controllers; avaliar remover o atraso artificial do
+      `HttpClient`; escrever o README (setup + deploy).
+- [ ] **Opcional:** TypeScript, testes (Vitest no web, Supertest na API).
 
 Observações:
 
