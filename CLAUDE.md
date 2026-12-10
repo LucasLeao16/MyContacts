@@ -145,8 +145,14 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
       `formatPhone` e as Server Actions (validação, e-mail duplicado, id inválido); componentes com
       Testing Library (`ContactForm`); script `pnpm test` e execução no pre-commit/CI. Consultar
       `node_modules/next/dist/docs/` (guia de testes com Vitest) antes de configurar.
-- [ ] **11.** README (setup, testes e deploy).
-- [ ] **Opcional:** TypeScript, testes E2E (Playwright).
+- [ ] **11.** Migrar para **TypeScript** onde possível, depois do Vitest (os testes dão segurança à
+      migração): `tsconfig.json` no lugar do `jsconfig.json`, `.jsx` → `.tsx`, `.js` → `.ts`,
+      `next.config.ts`, testes em `.test.ts(x)`, tipos do domínio derivados do zod (`z.infer`) e das
+      linhas do `pg`, `db/seed.mjs` → `.ts`. Ficam como estão: migrations (SQL) e configs que não
+      precisam de tipos (ex.: `eslint.config.mjs`). Consultar o guia de TypeScript em
+      `node_modules/next/dist/docs/` antes.
+- [ ] **12.** README (setup, testes e deploy).
+- [ ] **Opcional:** testes E2E (Playwright).
 
 Observações:
 
