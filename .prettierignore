@@ -6,4 +6,4 @@ build/
 coverage/
 next-env.d.ts
 # Gerado e reescrito pelo `next dev`
-apps/web/AGENTS.md
+AGENTS.md
