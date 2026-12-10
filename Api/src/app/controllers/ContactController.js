@@ -22,7 +22,7 @@ class ContactController {
   }
   async store(request, response) {
     //Criar novo registro
-    const { name, email, phone, category_id } = request.body;
+    const { name, email, phone, category_id } = request.body ?? {};
     if (!name) {
       return response.status(400).json({ error: "Name is required" });
     }
@@ -49,7 +49,7 @@ class ContactController {
   async update(request, response) {
     //editar registros
     const { id } = request.params;
-    const { name, email, phone, category_id } = request.body;
+    const { name, email, phone, category_id } = request.body ?? {};
     if (!isValidUUID(id)) {
       return response.status(400).json({ error: "Invalid contact id" });
     }

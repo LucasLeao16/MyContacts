@@ -18,7 +18,7 @@ class CategoryController {
     response.json(contact);
   }
   async store(request, response) {
-    const { name } = request.body;
+    const { name } = request.body ?? {};
     if (!name) {
       return response.status(400).json({ error: "Name is required" });
     }
@@ -28,7 +28,7 @@ class CategoryController {
   async update(request, response) {
     //editar registros
     const { id } = request.params;
-    const { name } = request.body;
+    const { name } = request.body ?? {};
     if (!isValidUUID(id)) {
       return response.status(400).json({ error: "Invalid category id" });
     }
