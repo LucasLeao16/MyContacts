@@ -3,13 +3,9 @@
 Agenda de contatos com categorias, **full-stack em Next.js**: Server Components leem o PostgreSQL
 direto no servidor e Server Actions fazem as gravações. Não há API REST separada.
 
-Monorepo com **workspace pnpm** (`pnpm-workspace.yaml` → `apps/*`), hoje com um app:
-
-- `apps/web/`: Next.js 16 (App Router) + React 19 + Tailwind CSS v4, em JavaScript (`.jsx`), com
-  PostgreSQL via driver `pg` (SQL puro, sem ORM).
-
-O lockfile é único (`pnpm-lock.yaml` na raiz) e o `node_modules` de cada app só tem links para
-`node_modules/.pnpm` da raiz.
+Projeto único na raiz do repositório (sem monorepo): Next.js 16 (App Router) + React 19 +
+Tailwind CSS v4, em JavaScript (`.jsx`), com PostgreSQL via driver `pg` (SQL puro, sem ORM).
+Gerenciado com pnpm; o `pnpm-workspace.yaml` existe só para configurações do pnpm (`allowBuilds`).
 
 ## Como rodar
 
@@ -17,26 +13,25 @@ Pré-requisitos: Node ≥ 22, Docker e pnpm (`npm i -g pnpm`: o Node 25+ não tr
 a versão fica fixada em `packageManager` no `package.json` da raiz).
 
 ```sh
-pnpm install                                # na raiz, instala todos os apps do workspace
-cp apps/web/.env.example apps/web/.env.local
+pnpm install
+cp .env.example .env.local
 pnpm db:up                                  # PostgreSQL 17 via docker compose
 pnpm dev                                    # Next em http://localhost:3000
 ```
 
 - **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts`. O
-  `apps/web/db/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
+  `db/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
   `pnpm db:reset` apaga o volume e recria o banco; `pnpm db:down` para o container.
-- **Variáveis:** `DATABASE_URL` (em `apps/web/.env.local`) é lida só no servidor e em tempo de
+- **Variáveis:** `DATABASE_URL` (em `.env.local`) é lida só no servidor e em tempo de
   execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
-- **Scripts da raiz:** `dev`, `build`, `start` (repassam para o `web`), `db:*`, `lint`, `format`.
-  Rodar outro script do app: `pnpm --filter web <script>`.
-- **Dependências:** `pnpm --filter web add <pacote>` (ou `-D` para dev). Nunca usar
-  `npm install` dentro de `apps/`.
+- **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `format:check`, `db:up`,
+  `db:down`, `db:reset`.
+- **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
 
-## Arquitetura (`apps/web`)
+## Arquitetura
 
 > O Next 16.5 tem APIs e convenções diferentes das versões antigas: antes de usar algo do Next,
-> consulte `apps/web/node_modules/next/dist/docs/` (veja `apps/web/AGENTS.md`).
+> consulte `node_modules/next/dist/docs/` (veja `AGENTS.md`).
 
 Fluxo de dados: **leitura** em Server Components (`page.jsx` → `lib/data`), **escrita** em Server
 Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam as rotas com
@@ -85,12 +80,12 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
 - Não há testes automatizados: validar manualmente no navegador (ver "Fluxo de referência" abaixo).
 - Textos da interface em português.
-- **Lint e formatação:** `pnpm lint` (ESLint em todos os apps) e `pnpm format` / `pnpm format:check`
+- **Lint e formatação:** `pnpm lint` (ESLint) e `pnpm format` / `pnpm format:check`
   (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
-  Cada app tem seu `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` + `eslint-config-prettier`).
+  ESLint em `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` + `eslint-config-prettier`).
   Parâmetros não usados começam com `_` (ex.: `_next`).
 - **Hook de pre-commit** (husky): `lint-staged` roda ESLint `--fix` + Prettier só nos arquivos
-  staged, com um `.lintstagedrc.json` por app. Não pule o hook com `--no-verify`.
+  staged, configurado no `.lintstagedrc.json`. Não pule o hook com `--no-verify`.
 - Fim de linha LF em todo o repositório (`.gitattributes`).
 
 ## Plano de refatoração e atualização de dependências
@@ -99,8 +94,8 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 
 ### Decisões tomadas
 
-- **Estrutura final:** monorepo com workspace pnpm, só `apps/web` (Next.js). Lockfile único
-  (`pnpm-lock.yaml`) na raiz; código compartilhado, se surgir outro app, vai em `packages/`.
+- **Estrutura final:** projeto Next.js único na raiz do repositório. O monorepo (`apps/api` +
+  `apps/web`) deixou de fazer sentido com a saída do Express.
 - **Frontend migrado de CRA para Next.js** (no lugar do Vite, para seguir o padrão dos outros projetos
   do autor).
 - **Next full-stack** (substitui a API Express e a ideia de deploy separado): Server Components para
@@ -125,12 +120,13 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 - [x] **6.** Next full-stack: Server Components + Server Actions com `pg`, `apps/api` (Express)
       removido. Resolve de quebra os itens de limpeza da API (`isValidUUUID`, `?orderBy` repetido,
       comentários obsoletos) e remove o `HttpClient` com atraso artificial.
-- [ ] **7.** README (setup + deploy).
+- [x] **7.** Estrutura achatada: `apps/web` movido para a raiz, sem workspace nem `apps/`.
+- [ ] **8.** README (setup + deploy).
 - [ ] **Opcional:** TypeScript, testes (Vitest), migrations em vez do `schema.sql`.
 
 Observações:
 
-- **Fluxo de referência** (validar a cada mudança no web): listar com contagem, ordenar por nome
+- **Fluxo de referência** (validar a cada mudança): listar com contagem, ordenar por nome
   (asc/desc), buscar por nome, estado "nenhum resultado", lista vazia, criar (máscara de telefone,
   validação de nome e e-mail, e-mail duplicado recusado pelo servidor, botão desabilitado sem
   nome), editar (título "Editar <nome>"), id inexistente mostra "Contato não encontrado", excluir
