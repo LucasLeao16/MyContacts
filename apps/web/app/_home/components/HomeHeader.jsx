@@ -1,22 +1,13 @@
 import Link from "next/link";
 
-export default function HomeHeader({
-  hasError,
-  qtyOfContacts,
-  qtyOfFilteredContacts,
-}) {
-  let alignment = "justify-center";
-  if (hasError) {
-    alignment = "justify-end";
-  } else if (qtyOfContacts > 0) {
-    alignment = "justify-between";
-  }
+export default function HomeHeader({ qtyOfContacts, qtyOfFilteredContacts }) {
+  const hasContacts = qtyOfContacts > 0;
 
   return (
     <header
-      className={`mt-8 flex items-center border-b-2 border-gray-100 pb-4 ${alignment}`}
+      className={`mt-8 flex items-center border-b-2 border-gray-100 pb-4 ${hasContacts ? "justify-between" : "justify-center"}`}
     >
-      {!hasError && qtyOfContacts > 0 && (
+      {hasContacts && (
         <strong className="text-2xl">
           {qtyOfFilteredContacts}
           {qtyOfFilteredContacts === 1 ? " contato" : " contatos"}

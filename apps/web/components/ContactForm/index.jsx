@@ -7,8 +7,13 @@ import Select from "../Select";
 
 import useContactForm from "./useContactForm";
 
-// React 19: ref chega como prop comum, sem forwardRef.
-export default function ContactForm({ ref, buttonLabel, onSubmit }) {
+// As categorias vêm do Server Component da página; defaultValues preenche a edição.
+export default function ContactForm({
+  categories,
+  defaultValues,
+  buttonLabel,
+  onSubmit,
+}) {
   const {
     handleSubmit,
     getErrorMessageByFieldName,
@@ -19,12 +24,10 @@ export default function ContactForm({ ref, buttonLabel, onSubmit }) {
     handleEmailChange,
     phone,
     handlePhoneChange,
-    isLoadingCategories,
     categoryId,
     setCategoryId,
-    categories,
     isFormValid,
-  } = useContactForm(onSubmit, ref);
+  } = useContactForm(defaultValues, onSubmit);
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -63,12 +66,12 @@ export default function ContactForm({ ref, buttonLabel, onSubmit }) {
         />
       </FormGroup>
 
-      <FormGroup isLoading={isLoadingCategories}>
+      <FormGroup>
         <Select
           aria-label="Categoria"
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}
-          disabled={isLoadingCategories || isSubmitting}
+          disabled={isSubmitting}
         >
           <option value="">Sem categoria</option>
           {categories.map((category) => (

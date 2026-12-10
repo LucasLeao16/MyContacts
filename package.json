@@ -1,7 +1,7 @@
 {
   "name": "mycontacts",
   "private": true,
-  "description": "Agenda de contatos: API (Express) e web (Next.js) em um monorepo pnpm",
+  "description": "Agenda de contatos full-stack em Next.js (Server Components + Server Actions) com PostgreSQL",
   "author": "Lucas Leao",
   "license": "MIT",
   "packageManager": "pnpm@12.28.0",
@@ -9,9 +9,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel -r dev",
-    "dev:api": "pnpm --filter api dev",
-    "dev:web": "pnpm --filter web dev",
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",

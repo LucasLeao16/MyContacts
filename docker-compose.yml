@@ -12,7 +12,7 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
       # Executado só na primeira subida (volume vazio)
-      - ./apps/api/src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./apps/web/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U root -d mycontacts"]
       interval: 5s
