@@ -16,16 +16,23 @@ a versão fica fixada em `packageManager` no `package.json` da raiz).
 pnpm install
 cp .env.example .env.local
 pnpm db:up                                  # PostgreSQL 17 via docker compose
+pnpm db:migrate                             # cria/atualiza as tabelas
+pnpm db:seed                                # categorias iniciais
 pnpm dev                                    # Next em http://localhost:3000
 ```
 
-- **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts`. O
-  `db/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
-  `pnpm db:reset` apaga o volume e recria o banco; `pnpm db:down` para o container.
+- **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts` (o container só
+  cria o banco vazio). Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
+  histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes;
+  `pnpm db:migrate:create <nome>` cria um arquivo novo (`-- Up Migration` / `-- Down Migration`).
+  Nunca edite uma migration já aplicada: crie outra. `db/seed.sql` (via `pnpm db:seed`, idempotente)
+  insere as categorias iniciais. `pnpm db:reset` apaga o volume e recria tudo (migrate + seed);
+  `pnpm db:down` para o container. Em produção, rode `db:migrate` e `db:seed` com a `DATABASE_URL`
+  do ambiente.
 - **Variáveis:** `DATABASE_URL` (em `.env.local`) é lida só no servidor e em tempo de
   execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
 - **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `format:check`, `db:up`,
-  `db:down`, `db:reset`.
+  `db:down`, `db:migrate`, `db:migrate:create`, `db:seed`, `db:reset`.
 - **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
 
 ## Arquitetura
@@ -60,7 +67,7 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
   visual do tema no `components/Toaster.jsx` (renderizado no layout).
 - `app/globals.css`: tokens do tema no `@theme` (cores `primary`, `danger`, `success`, `gray-*`,
   sombras `shadow-card`/`shadow-toast`, animações `animate-*`) e a utility `spinner`.
-- `utils/formatPhone.js` (máscara), `db/schema.sql`. Sem `hooks/` próprios: prefira CSS ou bibliotecas.
+- `utils/formatPhone.js` (máscara), `db/` (migrations e seed). Sem `hooks/` próprios: prefira CSS ou bibliotecas.
 - Sem prop-types: o React 19 não valida mais `propTypes`.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
@@ -130,8 +137,10 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 - [x] **7.** Estrutura achatada: `apps/web` movido para a raiz, sem workspace nem `apps/`.
 - [x] **8.** Dependências no lugar de código próprio: sonner (toasts), zod + react-hook-form
       (formulário e validação compartilhada com as Server Actions), Radix AlertDialog (modal).
-- [ ] **9.** README (setup + deploy).
-- [ ] **Opcional:** TypeScript, testes (Vitest), migrations em vez do `schema.sql`.
+- [x] **9.** Migrations com node-pg-migrate (`db/migrations/`) no lugar do `schema.sql` montado no
+      Docker, e `db/seed.sql` com as categorias iniciais. Hooks próprios e `ReactPortal` removidos.
+- [ ] **10.** README (setup + deploy).
+- [ ] **Opcional:** TypeScript, testes (Vitest).
 
 Observações:
 
