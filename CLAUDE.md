@@ -54,6 +54,9 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 - **Stack do web**, igual ao projeto `agentes_ia_tabnews`: Next 16 (App Router), React 19,
   JavaScript (`.jsx`), ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
   Prettier, husky + lint-staged, Vitest.
+- **Estilização do web com Tailwind CSS v4**, no lugar do styled-components. O tema de
+  `assets/styles/themes/default.js` vira tokens no `@theme` do `globals.css` (ex.: `bg-primary`).
+  Cada `styles.js` é reescrito como classes no JSX; padrões repetidos viram componentes, não `@apply`.
 
 | Fase | Descrição | Status |
 |------|-----------|--------|
@@ -61,7 +64,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 | 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
 | 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | pendente |
 | 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
-| 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; decidir a estilização; apagar `Frontend/` | pendente |
+| 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/` | pendente |
 | 5 | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps | pendente |
 | 6 | Limpeza: renomear `utilits/`, `useErros`, `useSafeAsyncaction`, `isValidUUUID`; remover comentários obsoletos; padronizar aspas na API; escrever o README (setup + deploy) | pendente |
 | — | Opcional: TypeScript, testes (Vitest + Supertest na API) | — |
@@ -70,4 +73,3 @@ Observações:
 - O `Frontend/` (CRA) fica **fora** do workspace pnpm até ser substituído na Fase 4, porque o CRA
   quebra com o `node_modules` estrito do pnpm.
 - O Node local é o v26, que não traz o corepack: instale o pnpm com `npm i -g pnpm`.
-- styled-components no App Router só roda em Client Components e exige um registry para o SSR.
