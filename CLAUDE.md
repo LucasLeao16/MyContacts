@@ -9,7 +9,7 @@ Gerenciado com pnpm; o `pnpm-workspace.yaml` existe só para configurações do 
 
 ## Como rodar
 
-Pré-requisitos: Node ≥ 22, Docker e pnpm (`npm i -g pnpm`: o Node 25+ não traz mais o corepack;
+Pré-requisitos: Node 22.22+, 24.15+ ou 26+ (exigência do jsdom/Vitest), Docker e pnpm (`npm i -g pnpm`: o Node 25+ não traz mais o corepack;
 a versão fica fixada em `packageManager` no `package.json` da raiz).
 
 ```sh
@@ -32,7 +32,8 @@ pnpm dev                                    # Next em http://localhost:3000
   do ambiente.
 - **Variáveis:** `DATABASE_URL` (em `.env.local`) é lida só no servidor e em tempo de
   execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
-- **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `format:check`, `db:up`,
+- **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `format:check`, `test`,
+  `test:watch`, `db:up`,
   `db:down`, `db:migrate`, `db:migrate:create`, `db:seed`, `db:reset`.
 - **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
 
@@ -93,15 +94,22 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Idioma: documentação, comentários e **mensagens de commit em português**, no presente
   (ex.: "Atualiza pg para 8.23", "Remove express-async-errors").
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
-- Ainda não há testes automatizados (Vitest planejado na fase 10): validar manualmente no navegador
-  (ver "Fluxo de referência" abaixo).
+- **Testes:** Vitest (`vitest.config.mjs`, setup em `vitest.setup.mjs` com jest-dom e `cleanup`).
+  `pnpm test` roda uma vez; `pnpm test:watch` observa. Arquivos `*.test.js(x)` ao lado do código
+  testado. Ambiente `node` por padrão; testes de componente começam com
+  `// @vitest-environment jsdom` e usam Testing Library + `user-event`. Server Actions são testadas
+  com `vi.mock` em `lib/data/*` e `next/cache` (sem banco). Componentes `async` (Server Components)
+  não são suportados pelo Vitest: ficam para E2E. Mudanças de interface ainda pedem validação
+  manual no navegador (ver "Fluxo de referência" abaixo).
+- **CI:** `.github/workflows/ci.yml` roda lint, `format:check`, testes e build em push na `main` e
+  em pull requests.
 - Textos da interface em português.
 - **Lint e formatação:** `pnpm lint` (ESLint) e `pnpm format` / `pnpm format:check`
   (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
   ESLint em `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` + `eslint-config-prettier`).
   Parâmetros não usados começam com `_` (ex.: `_next`).
 - **Hook de pre-commit** (husky): `lint-staged` roda ESLint `--fix` + Prettier só nos arquivos
-  staged, configurado no `.lintstagedrc.json`. Não pule o hook com `--no-verify`.
+  staged e `vitest related` (testes que dependem deles), configurado no `.lintstagedrc.json`. Não pule o hook com `--no-verify`.
 - Fim de linha LF em todo o repositório (`.gitattributes`).
 
 ## Plano de refatoração e atualização de dependências
@@ -141,11 +149,10 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
       (formulário e validação compartilhada com as Server Actions), Radix AlertDialog (modal).
 - [x] **9.** Migrations com node-pg-migrate (`db/migrations/`) no lugar do `schema.sql` montado no
       Docker, e `db/seed.sql` com as categorias iniciais. Hooks próprios e `ReactPortal` removidos.
-- [ ] **10.** Testes automatizados com **Vitest** (próximo passo): unitários para `contactSchema`,
+- [x] **10.** Testes automatizados com **Vitest**: unitários para `contactSchema`,
       `formatPhone` e as Server Actions (validação, e-mail duplicado, id inválido); componentes com
-      Testing Library (`ContactForm`); script `pnpm test` e execução no pre-commit/CI. Consultar
-      `node_modules/next/dist/docs/` (guia de testes com Vitest) antes de configurar.
-- [ ] **11.** Migrar para **TypeScript** onde possível, depois do Vitest (os testes dão segurança à
+      Testing Library (`ContactForm`); script `pnpm test` e execução no pre-commit/CI.
+- [ ] **11.** Migrar para **TypeScript** onde possível (próximo passo), depois do Vitest (os testes dão segurança à
       migração): `tsconfig.json` no lugar do `jsconfig.json`, `.jsx` → `.tsx`, `.js` → `.ts`,
       `next.config.ts`, testes em `.test.ts(x)`, tipos do domínio derivados do zod (`z.infer`) e das
       linhas do `pg`, `db/seed.mjs` → `.ts`. Ficam como estão: migrations (SQL) e configs que não
