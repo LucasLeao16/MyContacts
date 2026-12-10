@@ -1,0 +1,17 @@
+{
+  "name": "mycontacts",
+  "private": true,
+  "description": "Agenda de contatos: API (Express) e web (Next.js) em um monorepo pnpm",
+  "author": "Lucas Leao",
+  "license": "MIT",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait"
+  }
+}

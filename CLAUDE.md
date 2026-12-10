@@ -1,27 +1,42 @@
 # MyContacts
 
-Agenda de contatos com categorias. Monorepo com dois projetos independentes:
+Agenda de contatos com categorias. Monorepo com **workspace pnpm** (`pnpm-workspace.yaml` → `apps/*`):
 
-- `Api/`: API REST em Node.js + Express 5 + PostgreSQL (driver `pg`, SQL puro, sem ORM). CommonJS.
-- `Frontend/`: SPA em React + styled-components + React Router. Hoje usa Create React App (`react-scripts`).
+- `apps/api/`: API REST em Node.js + Express 5 + PostgreSQL (driver `pg`, SQL puro, sem ORM). CommonJS.
+- `Frontend/`: SPA legada em React + styled-components + React Router com Create React App. Fica
+  **fora** do workspace (usa npm e `package-lock.json` próprios) até ser substituída por `apps/web` (Next.js).
+
+Cada app tem seu `package.json`; o lockfile é único (`pnpm-lock.yaml` na raiz) e o `node_modules`
+de cada app só tem links para `node_modules/.pnpm` da raiz.
 
 ## Como rodar
 
-1. **Banco:** `docker compose up -d` na raiz sobe o PostgreSQL 17 em `localhost:5432`
-   (usuário/senha `root`/`root`, banco `mycontacts`). O `Api/src/database/schema.sql` é aplicado
-   automaticamente só na primeira subida (volume `db-data` vazio). Para recriar do zero:
-   `docker compose down -v && docker compose up -d`.
-2. **API:** `cd Api && cp .env.example .env && npm install && npm start` → http://localhost:3001 (nodemon).
-   A configuração (porta, origem do CORS e conexão do banco) vem do `Api/.env`, carregado com
-   `process.loadEnvFile` em `src/index.js`. Variáveis já definidas no ambiente têm prioridade.
-3. **Frontend:** `cd Frontend && npm install && npm start` → http://localhost:3000.
+Pré-requisitos: Node ≥ 22, Docker e pnpm (`npm i -g pnpm`: o Node 25+ não traz mais o corepack;
+a versão fica fixada em `packageManager` no `package.json` da raiz).
 
-> O Frontend aponta para `http://localhost:3001`, fixo em `Frontend/src/services/*Service.js`.
-> Isso vai para `NEXT_PUBLIC_API_URL` na Fase 4 (migração para Next.js).
+```sh
+pnpm install                                # na raiz, instala todos os apps do workspace
+cp apps/api/.env.example apps/api/.env
+pnpm db:up                                  # PostgreSQL 17 via docker compose
+pnpm dev:api                                # API com nodemon → http://localhost:3001
+```
+
+- **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts`. O
+  `apps/api/src/database/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
+  `pnpm db:reset` apaga o volume e recria o banco; `pnpm db:down` para o container.
+- **API:** configuração (porta, origem do CORS, conexão do banco) no `apps/api/.env`, carregado com
+  `process.loadEnvFile` em `src/index.js`; variáveis já definidas no ambiente têm prioridade.
+  Scripts: `dev` (nodemon), `start` (node, para produção). Rodar um script de um app a partir da
+  raiz: `pnpm --filter api <script>`.
+- **Dependências:** `pnpm --filter api add <pacote>` (ou `-D` para dev). Nunca usar `npm install`
+  dentro de `apps/`.
+- **Frontend legado:** `cd Frontend && npm install && npm start` → http://localhost:3000.
+  Aponta para `http://localhost:3001`, fixo em `Frontend/src/services/*Service.js`; no `apps/web`
+  isso vira `NEXT_PUBLIC_API_URL`.
 
 ## Arquitetura
 
-**Api** (`Api/src`)
+**api** (`apps/api/src`)
 - `routes.js`: todas as rotas (`/contacts`, `/categories`).
 - `app/controllers`: validação da requisição e resposta HTTP.
 - `app/repositories`: acesso ao banco via `database/index.js` (`query(sql, values)`).
@@ -67,7 +82,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 | 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | feita |
 | 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
 | 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | feita |
-| 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | pendente |
+| 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | feita |
 | 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/` | pendente |
 | 5 | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps | pendente |
 | 6 | Limpeza: renomear `utilits/`, `useErros`, `useSafeAsyncaction`, `isValidUUUID`; remover comentários obsoletos; padronizar aspas na API; escrever o README (setup + deploy) | pendente |
@@ -84,4 +99,5 @@ Observações:
   toasts misturando inglês e português ("Contact edited successfully!").
 - O `Frontend/` (CRA) fica **fora** do workspace pnpm até ser substituído na Fase 4, porque o CRA
   quebra com o `node_modules` estrito do pnpm.
-- O Node local é o v26, que não traz o corepack: instale o pnpm com `npm i -g pnpm`.
+- Na Fase 4, criar o web com `pnpm create next-app apps/web` e adicionar `"dev:web"` no
+  `package.json` da raiz.
