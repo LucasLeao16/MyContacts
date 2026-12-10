@@ -21,8 +21,9 @@ pnpm db:seed                                # categorias iniciais
 pnpm dev                                    # Next em http://localhost:3000
 ```
 
-- **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts` (o container só
-  cria o banco vazio). Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
+- **Banco:** `localhost:5432`, usuário `mycontacts_user`, senha `mycontacts_password`, banco
+  `mycontacts` (o container só cria o banco vazio; o usuário só é criado com o volume vazio, então
+  mudar as credenciais no `docker-compose.yml` exige `pnpm db:reset`). Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
   histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes;
   `pnpm db:migrate:create <nome>` cria um arquivo novo (`-- Up Migration` / `-- Down Migration`).
   Nunca edite uma migration já aplicada: crie outra. `db/seed.sql` (via `pnpm db:seed`, idempotente)
