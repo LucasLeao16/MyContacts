@@ -1,6 +1,10 @@
 import Spinner from "./Spinner";
 
-export default function FormGroup({ children, error = null, isLoading = false }) {
+export default function FormGroup({
+  children,
+  error = null,
+  isLoading = false,
+}) {
   return (
     <div>
       <div className="relative">
@@ -11,7 +15,9 @@ export default function FormGroup({ children, error = null, isLoading = false })
           </div>
         )}
       </div>
-      {error && <small className="mt-2 block text-xs text-danger">{error}</small>}
+      {error && (
+        <small className="mt-2 block text-xs text-danger">{error}</small>
+      )}
     </div>
   );
 }

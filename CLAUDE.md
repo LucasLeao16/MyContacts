@@ -41,6 +41,7 @@ pnpm dev                                    # API (:3001) e web (:3000) em paral
 ## Arquitetura
 
 **api** (`apps/api/src`)
+
 - `routes.js`: todas as rotas (`/contacts`, `/categories`).
 - `app/controllers`: validação da requisição e resposta HTTP.
 - `app/repositories`: acesso ao banco via `database/index.js` (`query(sql, values)`).
@@ -68,6 +69,7 @@ pnpm dev                                    # API (:3001) e web (:3000) em paral
 - Sem prop-types: o React 19 não valida mais `propTypes`.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
+
 - Páginas não são desmontadas ao navegar: o Next as oculta com `<Activity>` (até 3 rotas). Os efeitos
   rodam de novo quando a página volta (a Home recarrega a lista assim), mas o estado é preservado.
   Estado transitório (ex.: modal aberto) deve ser resetado na limpeza de um `useLayoutEffect`.
@@ -93,6 +95,7 @@ pnpm dev                                    # API (:3001) e web (:3000) em paral
 Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 
 ### Decisões tomadas
+
 - **Estrutura final:** monorepo com workspace pnpm, `apps/api` (Express) e `apps/web` (Next.js).
   Cada app tem seu `package.json`; lockfile único (`pnpm-lock.yaml`) na raiz.
 - **Deploy separado** de cada app: o web conhece a API só por `NEXT_PUBLIC_API_URL`, a API conhece
@@ -106,18 +109,19 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
   `assets/styles/themes/default.js` vira tokens no `@theme` do `globals.css` (ex.: `bg-primary`).
   Cada `styles.js` é reescrito como classes no JSX; padrões repetidos viram componentes, não `@apply`.
 
-| Fase | Descrição | Status |
-|------|-----------|--------|
-| 0 | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual | feita |
-| 1 | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example` | feita |
-| 2 | API: Express 5, remover `express-async-errors`, revisar `errorHandler` | feita |
-| 3 | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager` | feita |
-| 4 | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/` | feita |
-| 5 | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps | pendente |
-| 6 | Limpeza: renomear `isValidUUUID` na API (os nomes do web já foram corrigidos na Fase 4); tratar `?orderBy` repetido (vira array e gera 500); remover comentários obsoletos; padronizar aspas na API; avaliar remover o atraso artificial do `HttpClient`; `.gitattributes` para fim de linha; escrever o README (setup + deploy) | pendente |
-| — | Opcional: TypeScript, testes (Vitest + Supertest na API) | — |
+| Fase | Descrição                                                                                                                                                                                                                                                                                                                        | Status   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 0    | Branch + CLAUDE.md + `docker-compose.yml` com Postgres + validação manual do fluxo atual                                                                                                                                                                                                                                         | feita    |
+| 1    | API: atualizações seguras (`pg`, `nodemon`, `eslint-plugin-import`) + `.env` (banco, porta, origem CORS) + `.env.example`                                                                                                                                                                                                        | feita    |
+| 2    | API: Express 5, remover `express-async-errors`, revisar `errorHandler`                                                                                                                                                                                                                                                           | feita    |
+| 3    | Monorepo: `git mv Api apps/api`, `pnpm-workspace.yaml`, `package.json` da raiz com scripts, `pnpm import`, remover `package-lock.json`, fixar `packageManager`                                                                                                                                                                   | feita    |
+| 4    | Web em Next.js: criar `apps/web` e migrar páginas (`/`, `/new`, `/edit/[id]`), componentes, hooks e services; trocar React Router por `next/navigation` e `next/link`; remover `forwardRef`/`defaultProps`; trocar styled-components por Tailwind; apagar `Frontend/`                                                            | feita    |
+| 5    | ESLint 9 flat config + Prettier + husky/lint-staged nos dois apps                                                                                                                                                                                                                                                                | pendente |
+| 6    | Limpeza: renomear `isValidUUUID` na API (os nomes do web já foram corrigidos na Fase 4); tratar `?orderBy` repetido (vira array e gera 500); remover comentários obsoletos; padronizar aspas na API; avaliar remover o atraso artificial do `HttpClient`; `.gitattributes` para fim de linha; escrever o README (setup + deploy) | pendente |
+| —    | Opcional: TypeScript, testes (Vitest + Supertest na API)                                                                                                                                                                                                                                                                         | —        |
 
 Observações:
+
 - **Fluxo de referência** (validar a cada mudança no web): listar com contagem, ordenar por nome
   (asc/desc), buscar por nome, estado "nenhum resultado", lista vazia, criar (máscara de telefone,
   validação de nome e e-mail, botão desabilitado sem nome), editar (título "Editar <nome>"), id

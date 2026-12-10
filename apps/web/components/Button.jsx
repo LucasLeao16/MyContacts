@@ -1,8 +1,10 @@
 import Spinner from "./Spinner";
 
 const variants = {
-  primary: "bg-primary enabled:hover:bg-primary-light enabled:active:bg-primary-dark",
-  danger: "bg-danger enabled:hover:bg-danger-light enabled:active:bg-danger-dark",
+  primary:
+    "bg-primary enabled:hover:bg-primary-light enabled:active:bg-primary-dark",
+  danger:
+    "bg-danger enabled:hover:bg-danger-light enabled:active:bg-danger-dark",
 };
 
 export default function Button({

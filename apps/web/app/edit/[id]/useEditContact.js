@@ -18,7 +18,10 @@ export default function useEditContact() {
 
     async function loadContact() {
       try {
-        const contact = await ContactsService.getContactById(id, controller.signal);
+        const contact = await ContactsService.getContactById(
+          id,
+          controller.signal,
+        );
         safeAsyncAction(() => {
           contactFormRef.current.setFieldsValues(contact);
           setIsLoading(false);
@@ -44,7 +47,11 @@ export default function useEditContact() {
     try {
       const contactData = await ContactsService.updateContact(id, contact);
       setContactName(contactData.name);
-      toast({ type: "success", text: "Contato editado com sucesso!", duration: 3000 });
+      toast({
+        type: "success",
+        text: "Contato editado com sucesso!",
+        duration: 3000,
+      });
     } catch (error) {
       toast({
         type: "danger",

@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export default function HomeHeader({ hasError, qtyOfContacts, qtyOfFilteredContacts }) {
+export default function HomeHeader({
+  hasError,
+  qtyOfContacts,
+  qtyOfFilteredContacts,
+}) {
   let alignment = "justify-center";
   if (hasError) {
     alignment = "justify-end";

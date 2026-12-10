@@ -10,7 +10,11 @@ export default function useNewContact() {
     try {
       await ContactsService.createContact(contact);
       contactFormRef.current.resetFields();
-      toast({ type: "success", text: "Contato cadastrado com sucesso!", duration: 3000 });
+      toast({
+        type: "success",
+        text: "Contato cadastrado com sucesso!",
+        duration: 3000,
+      });
     } catch (error) {
       toast({
         type: "danger",

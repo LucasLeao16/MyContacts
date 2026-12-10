@@ -6,7 +6,12 @@ import arrow from "@/assets/icons/arrow.svg";
 import edit from "@/assets/icons/edit.svg";
 import trash from "@/assets/icons/trash.svg";
 
-function ContactsList({ filteredContacts, orderBy, onToggleOrderBy, onDeleteContact }) {
+function ContactsList({
+  filteredContacts,
+  orderBy,
+  onToggleOrderBy,
+  onDeleteContact,
+}) {
   if (filteredContacts.length === 0) {
     return null;
   }
@@ -46,12 +51,19 @@ function ContactsList({ filteredContacts, orderBy, onToggleOrderBy, onDeleteCont
                   </small>
                 )}
               </div>
-              <span className="block text-sm text-gray-200">{contact.email}</span>
-              <span className="block text-sm text-gray-200">{contact.phone}</span>
+              <span className="block text-sm text-gray-200">
+                {contact.email}
+              </span>
+              <span className="block text-sm text-gray-200">
+                {contact.phone}
+              </span>
             </div>
 
             <div className="flex items-center">
-              <Link href={`/edit/${contact.id}`} aria-label={`Editar ${contact.name}`}>
+              <Link
+                href={`/edit/${contact.id}`}
+                aria-label={`Editar ${contact.name}`}
+              >
                 <Image src={edit} alt="" />
               </Link>
               <button

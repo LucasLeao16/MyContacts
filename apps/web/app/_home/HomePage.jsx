@@ -38,7 +38,9 @@ export default function HomePage() {
     <div className="mt-8">
       <Loader isLoading={isLoading} />
 
-      {hasContacts && <InputSearch value={searchTerm} onChange={handleChangeSearchTerm} />}
+      {hasContacts && (
+        <InputSearch value={searchTerm} onChange={handleChangeSearchTerm} />
+      )}
 
       <HomeHeader
         hasError={hasError}

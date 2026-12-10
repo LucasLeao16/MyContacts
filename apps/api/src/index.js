@@ -19,4 +19,6 @@ app.use(express.json());
 app.use(cors);
 app.use(routes);
 app.use(errorHandler);
-app.listen(port, () => console.log(`Server started at http://localhost:${port}`));
+app.listen(port, () =>
+  console.log(`Server started at http://localhost:${port}`),
+);

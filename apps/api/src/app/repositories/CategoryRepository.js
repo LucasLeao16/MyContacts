@@ -13,7 +13,7 @@ class CategoriesRepository {
   async create({ name }) {
     const [row] = await db.query(
       `INSERT INTO categories(name) VALUES($1) RETURNING *`,
-      [name]
+      [name],
     );
     return row;
   }
@@ -23,7 +23,7 @@ class CategoriesRepository {
      SET name = $1
      WHERE id = $2
      RETURNING *`,
-      [name, id]
+      [name, id],
     );
     return row;
   }

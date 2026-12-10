@@ -11,7 +11,11 @@ export default function NewContactPage() {
   return (
     <>
       <PageHeader title="Novo contato" />
-      <ContactForm ref={contactFormRef} buttonLabel="Cadastrar" onSubmit={handleSubmit} />
+      <ContactForm
+        ref={contactFormRef}
+        buttonLabel="Cadastrar"
+        onSubmit={handleSubmit}
+      />
     </>
   );
 }

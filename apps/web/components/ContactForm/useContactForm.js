@@ -16,7 +16,8 @@ export default function useContactForm(onSubmit, ref) {
   const [isLoadingCategories, setIsLoadingCategories] = useSafeAsyncState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const safeAsyncAction = useSafeAsyncAction();
-  const { errors, setError, removeError, getErrorMessageByFieldName } = useErrors();
+  const { errors, setError, removeError, getErrorMessageByFieldName } =
+    useErrors();
 
   const isFormValid = Boolean(name) && errors.length === 0;
 
@@ -44,7 +45,9 @@ export default function useContactForm(onSubmit, ref) {
 
     async function loadCategories() {
       try {
-        const categoriesList = await CategoriesService.listCategories(controller.signal);
+        const categoriesList = await CategoriesService.listCategories(
+          controller.signal,
+        );
         safeAsyncAction(() => setCategories(categoriesList));
       } catch {
         // Sem categorias o formulário continua utilizável ("Sem categoria").

@@ -7,12 +7,15 @@ import PageHeader from "@/components/PageHeader";
 import useEditContact from "./useEditContact";
 
 export default function EditContactPage() {
-  const { isLoading, contactName, contactFormRef, handleSubmit } = useEditContact();
+  const { isLoading, contactName, contactFormRef, handleSubmit } =
+    useEditContact();
 
   return (
     <>
       <Loader isLoading={isLoading} />
-      <PageHeader title={isLoading ? "Carregando..." : `Editar ${contactName}`} />
+      <PageHeader
+        title={isLoading ? "Carregando..." : `Editar ${contactName}`}
+      />
       <ContactForm
         ref={contactFormRef}
         buttonLabel="Salvar alterações"

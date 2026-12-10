@@ -24,7 +24,9 @@ export default function useHome() {
   const filteredContacts = useMemo(
     () =>
       contacts.filter((contact) =>
-        contact.name.toLocaleLowerCase().includes(deferredSearchTerm.toLocaleLowerCase()),
+        contact.name
+          .toLocaleLowerCase()
+          .includes(deferredSearchTerm.toLocaleLowerCase()),
       ),
     [contacts, deferredSearchTerm],
   );

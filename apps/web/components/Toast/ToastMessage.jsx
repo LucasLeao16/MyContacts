@@ -30,8 +30,12 @@ function ToastMessage({ message, onRemoveMessage, isLeaving, onAnimationEnd }) {
         variants[message.type] ?? variants.default
       } ${isLeaving ? "animate-message-out" : "animate-message-in"}`}
     >
-      {message.type === "danger" && <Image src={xCircleIcon} alt="" className="mr-2" />}
-      {message.type === "success" && <Image src={checkCircleIcon} alt="" className="mr-2" />}
+      {message.type === "danger" && (
+        <Image src={xCircleIcon} alt="" className="mr-2" />
+      )}
+      {message.type === "success" && (
+        <Image src={checkCircleIcon} alt="" className="mr-2" />
+      )}
       <strong>{message.text}</strong>
     </button>
   );

@@ -8,8 +8,8 @@ export default function EmptyList() {
       <Image src={emptyBox} alt="" />
       <p className="mt-2 text-center text-gray-200">
         Você ainda não tem nenhum contato cadastrado! Clique no botão{" "}
-        <strong className="text-primary">“Novo contato”</strong> acima para cadastrar o seu
-        primeiro!
+        <strong className="text-primary">“Novo contato”</strong> acima para
+        cadastrar o seu primeiro!
       </p>
     </div>
   );

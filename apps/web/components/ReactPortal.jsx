@@ -38,5 +38,8 @@ export default function ReactPortal({ containerId = "portal-root", children }) {
   if (!isClient) {
     return null;
   }
-  return createPortal(<div ref={wrapperRef}>{children}</div>, getContainer(containerId));
+  return createPortal(
+    <div ref={wrapperRef}>{children}</div>,
+    getContainer(containerId),
+  );
 }
