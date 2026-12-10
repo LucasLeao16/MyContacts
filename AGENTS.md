@@ -1,3 +1,17 @@
+# MyContacts: instruções para agentes
+
+Agenda de contatos em **Next.js full-stack** (Server Components + Server Actions) com PostgreSQL,
+em TypeScript, gerenciada com **pnpm** (nunca `npm install`).
+
+**Leia o `CLAUDE.md` antes de começar:** ele é a referência do projeto (como rodar, arquitetura,
+armadilhas do Next 16 com Cache Components, convenções e o plano de fases). O `README.md` cobre
+setup, migrations, testes e deploy.
+
+Antes de concluir uma mudança, rode `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
+Documentação, comentários, textos da interface e mensagens de commit são em português.
+
+Os blocos abaixo são gerados e mantidos pelo próprio Next (`next dev`): não os edite.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
