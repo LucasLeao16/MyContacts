@@ -1,14 +1,15 @@
 # MyContacts
 
-Agenda de contatos com categorias. Monorepo com **workspace pnpm** (`pnpm-workspace.yaml` → `apps/*`):
+Agenda de contatos com categorias, **full-stack em Next.js**: Server Components leem o PostgreSQL
+direto no servidor e Server Actions fazem as gravações. Não há API REST separada.
 
-- `apps/api/`: API REST em Node.js + Express 5 + PostgreSQL (driver `pg`, SQL puro, sem ORM). CommonJS.
-- `apps/web/`: front em Next.js 16 (App Router) + React 19 + Tailwind CSS v4, em JavaScript (`.jsx`).
-  Todas as telas são Client Components que consomem a API pelo navegador (não usa Server Actions
-  nem Route Handlers).
+Monorepo com **workspace pnpm** (`pnpm-workspace.yaml` → `apps/*`), hoje com um app:
 
-Cada app tem seu `package.json`; o lockfile é único (`pnpm-lock.yaml` na raiz) e o `node_modules`
-de cada app só tem links para `node_modules/.pnpm` da raiz.
+- `apps/web/`: Next.js 16 (App Router) + React 19 + Tailwind CSS v4, em JavaScript (`.jsx`), com
+  PostgreSQL via driver `pg` (SQL puro, sem ORM).
+
+O lockfile é único (`pnpm-lock.yaml` na raiz) e o `node_modules` de cada app só tem links para
+`node_modules/.pnpm` da raiz.
 
 ## Como rodar
 
@@ -17,66 +18,61 @@ a versão fica fixada em `packageManager` no `package.json` da raiz).
 
 ```sh
 pnpm install                                # na raiz, instala todos os apps do workspace
-cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 pnpm db:up                                  # PostgreSQL 17 via docker compose
-pnpm dev                                    # API (:3001) e web (:3000) em paralelo
+pnpm dev                                    # Next em http://localhost:3000
 ```
 
-`pnpm dev:api` e `pnpm dev:web` sobem só um deles.
-
 - **Banco:** `localhost:5432`, usuário/senha `root`/`root`, banco `mycontacts`. O
-  `apps/api/src/database/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
+  `apps/web/db/schema.sql` é aplicado só na primeira subida (volume `db-data` vazio).
   `pnpm db:reset` apaga o volume e recria o banco; `pnpm db:down` para o container.
-- **API:** configuração (porta, origem do CORS, conexão do banco) no `apps/api/.env`, carregado com
-  `process.loadEnvFile` em `src/index.js`; variáveis já definidas no ambiente têm prioridade.
-  Scripts: `dev` (nodemon), `start` (node, para produção). Rodar um script de um app a partir da
-  raiz: `pnpm --filter api <script>`.
-- **Web:** `NEXT_PUBLIC_API_URL` (em `apps/web/.env.local`) é embutida no bundle **no build**:
-  mudar a URL da API exige novo build. Sem ela, `services/apiClient.js` lança erro explicando o que
-  fazer. Scripts: `dev`, `build`, `start`, `lint`.
-- **Dependências:** `pnpm --filter <api|web> add <pacote>` (ou `-D` para dev). Nunca usar
+- **Variáveis:** `DATABASE_URL` (em `apps/web/.env.local`) é lida só no servidor e em tempo de
+  execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
+- **Scripts da raiz:** `dev`, `build`, `start` (repassam para o `web`), `db:*`, `lint`, `format`.
+  Rodar outro script do app: `pnpm --filter web <script>`.
+- **Dependências:** `pnpm --filter web add <pacote>` (ou `-D` para dev). Nunca usar
   `npm install` dentro de `apps/`.
 
-## Arquitetura
-
-**api** (`apps/api/src`)
-
-- `routes.js`: todas as rotas (`/contacts`, `/categories`).
-- `app/controllers`: validação da requisição e resposta HTTP.
-- `app/repositories`: acesso ao banco via `database/index.js` (`query(sql, values)`).
-- `app/middlewares`: `cors` e `errorHandler`. Handlers async não precisam de try/catch: o Express 5
-  envia rejeições ao `errorHandler` (4xx do Express repassados, demais viram 500 em JSON).
-- No Express 5, `request.body` é `undefined` sem corpo JSON: desestruture com `request.body ?? {}`.
-
-**web** (`apps/web`)
+## Arquitetura (`apps/web`)
 
 > O Next 16.5 tem APIs e convenções diferentes das versões antigas: antes de usar algo do Next,
 > consulte `apps/web/node_modules/next/dist/docs/` (veja `apps/web/AGENTS.md`).
 
-- `app/`: rotas (`page.jsx` finos, servidor) que renderizam o componente cliente da página
-  (`HomePage`, `NewContactPage`, `EditContactPage`) com a lógica num hook ao lado (`use<Pagina>.js`).
-  Componentes exclusivos da Home ficam em `app/_home/components`.
+Fluxo de dados: **leitura** em Server Components (`page.jsx` → `lib/data`), **escrita** em Server
+Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam as rotas com
+`revalidatePath`.
+
+- `lib/db.js`: pool do `pg` (criado na primeira consulta, guardado no `globalThis` por causa do hot
+  reload) e `query(sql, values)`. Marcado com `server-only`.
+- `lib/data/`: consultas (`contacts.js`, `categories.js`), também `server-only`. Convertem as
+  linhas do banco (snake_case) para o domínio (camelCase, `category: { id, name }`).
+- `lib/actions/contacts.js` (`"use server"`): `createContactAction`, `updateContactAction`,
+  `deleteContactAction`. Validam tudo de novo no servidor (nome obrigatório, e-mail válido e único,
+  categoria existente, UUID) porque Server Actions aceitam POST direto. Retornam
+  `{ ok: true }` ou `{ ok: false, error }` (mensagem para o toast); erros inesperados são lançados.
+- `app/page.jsx`, `app/new/page.jsx`, `app/edit/[id]/page.jsx`: Server Components que buscam os
+  dados dentro de `<Suspense>` e passam para a view cliente ao lado (`HomeView`, `NewContactView`,
+  `EditContactView`). A ordenação da Home fica na URL (`?orderBy=desc`); a busca por nome filtra no
+  cliente. Id inválido/inexistente chama `notFound()` (`app/edit/[id]/not-found.jsx`).
+- `app/error.jsx`: erro de renderização (ex.: banco fora do ar) com "Tentar novamente" (`retry()`).
 - `components/`: componentes compartilhados, estilizados só com classes Tailwind. Estilo comum de
-  campos em `components/fieldStyles.js`. `ContactForm` recebe `ref` como prop (React 19, sem
-  `forwardRef`) e expõe `setFieldsValues`/`resetFields` via `useImperativeHandle`.
+  campos em `components/fieldStyles.js`. `ContactForm` recebe `categories` e `defaultValues` por
+  prop; para limpá-lo após cadastrar, troque a `key`.
 - `app/globals.css`: tokens do tema no `@theme` (cores `primary`, `danger`, `success`, `gray-*`,
   sombras `shadow-card`/`shadow-toast`, animações `animate-*`) e a utility `spinner`.
-- `services/`: um service por recurso sobre o `apiClient` (`HttpClient` com atraso artificial de
-  500 ms, herdado do original, para exibir os loaders). Os `mappers/` convertem entre a API
-  (snake_case) e o domínio (camelCase).
-- `hooks/`, `lib/` (`EventManager` + `toast`), `utils/`, `errors/APIError`.
+- `hooks/`, `lib/` (`EventManager` + `toast`), `utils/`, `db/schema.sql`.
 - Sem prop-types: o React 19 não valida mais `propTypes`.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
 
-- Páginas não são desmontadas ao navegar: o Next as oculta com `<Activity>` (até 3 rotas). Os efeitos
-  rodam de novo quando a página volta (a Home recarrega a lista assim), mas o estado é preservado.
-  Estado transitório (ex.: modal aberto) deve ser resetado na limpeza de um `useLayoutEffect`.
+- Leitura de banco, `params` e `searchParams` sem `"use cache"` precisa de `<Suspense>` acima,
+  senão o build falha ("blocking route"). Leitura sem dependência da requisição (ex.: categorias em
+  `/new`) chama `await connection()` antes, para não ser congelada no prerender.
+- Páginas não são desmontadas ao navegar: o Next as oculta com `<Activity>` (até 3 rotas). O
+  estado de cliente é preservado; estado transitório (ex.: modal aberto) deve ser resetado na
+  limpeza de um `useLayoutEffect`. Após uma mutação, `revalidatePath` atualiza as rotas afetadas.
 - O React não oculta conteúdo de portais: o `ReactPortal` se esconde sozinho quando a página fica
   oculta. Overlays (Loader, Modal) devem sempre usar o `ReactPortal`.
-- `useParams` em rota dinâmica sem `generateStaticParams` precisa de `<Suspense>` acima (veja
-  `app/edit/[id]/page.jsx`), senão o build falha.
 - Regra `react-hooks/set-state-in-effect`: não chame `setState` de forma síncrona no corpo de um
   efeito; atualize em callbacks (`.then`, eventos) ou nos handlers que disparam a ação.
 - Client Components também renderizam no servidor: nada de `document`/`window` no render
@@ -91,8 +87,8 @@ pnpm dev                                    # API (:3001) e web (:3000) em paral
 - Textos da interface em português.
 - **Lint e formatação:** `pnpm lint` (ESLint em todos os apps) e `pnpm format` / `pnpm format:check`
   (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
-  Cada app tem seu `eslint.config.mjs` (API: `@eslint/js` + globals do Node; web: + `eslint-config-next`),
-  ambos com `eslint-config-prettier`. Parâmetros não usados começam com `_` (ex.: `_next`).
+  Cada app tem seu `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` + `eslint-config-prettier`).
+  Parâmetros não usados começam com `_` (ex.: `_next`).
 - **Hook de pre-commit** (husky): `lint-staged` roda ESLint `--fix` + Prettier só nos arquivos
   staged, com um `.lintstagedrc.json` por app. Não pule o hook com `--no-verify`.
 - Fim de linha LF em todo o repositório (`.gitattributes`).
@@ -103,12 +99,14 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 
 ### Decisões tomadas
 
-- **Estrutura final:** monorepo com workspace pnpm, `apps/api` (Express) e `apps/web` (Next.js).
-  Cada app tem seu `package.json`; lockfile único (`pnpm-lock.yaml`) na raiz.
-- **Deploy separado** de cada app: o web conhece a API só por `NEXT_PUBLIC_API_URL`, a API conhece
-  o web só por `CORS_ORIGIN`. Nada de importar código entre apps (código compartilhado vai em `packages/`).
+- **Estrutura final:** monorepo com workspace pnpm, só `apps/web` (Next.js). Lockfile único
+  (`pnpm-lock.yaml`) na raiz; código compartilhado, se surgir outro app, vai em `packages/`.
 - **Frontend migrado de CRA para Next.js** (no lugar do Vite, para seguir o padrão dos outros projetos
-  do autor). O Express continua como API separada: o Next é só o front.
+  do autor).
+- **Next full-stack** (substitui a API Express e a ideia de deploy separado): Server Components para
+  leitura e Server Actions para gravação, direto no PostgreSQL. Um único deploy, que precisa
+  alcançar o banco (`DATABASE_URL`). Sem API REST pública: se for preciso, criar Route Handlers em
+  `app/api/`.
 - **Stack do web**, igual ao projeto `agentes_ia_tabnews`: Next 16 (App Router), React 19,
   JavaScript (`.jsx`), ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
   Prettier, husky + lint-staged, Vitest.
@@ -124,17 +122,17 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 - [x] **3.** Monorepo: `apps/api`, workspace pnpm, `package.json` da raiz, lockfile único, `packageManager`.
 - [x] **4.** Web em Next.js + Tailwind (`apps/web`), `Frontend/` (CRA) removido.
 - [x] **5.** ESLint 9 flat config nos dois apps, Prettier na raiz, husky + lint-staged, `.gitattributes` (LF).
-- [ ] **6.** Limpeza: renomear `isValidUUUID` na API; tratar `?orderBy` repetido (vira array e gera
-      500); remover comentários obsoletos nos controllers; avaliar remover o atraso artificial do
-      `HttpClient`; escrever o README (setup + deploy).
-- [ ] **Opcional:** TypeScript, testes (Vitest no web, Supertest na API).
+- [x] **6.** Next full-stack: Server Components + Server Actions com `pg`, `apps/api` (Express)
+      removido. Resolve de quebra os itens de limpeza da API (`isValidUUUID`, `?orderBy` repetido,
+      comentários obsoletos) e remove o `HttpClient` com atraso artificial.
+- [ ] **7.** README (setup + deploy).
+- [ ] **Opcional:** TypeScript, testes (Vitest), migrations em vez do `schema.sql`.
 
 Observações:
 
 - **Fluxo de referência** (validar a cada mudança no web): listar com contagem, ordenar por nome
   (asc/desc), buscar por nome, estado "nenhum resultado", lista vazia, criar (máscara de telefone,
-  validação de nome e e-mail, botão desabilitado sem nome), editar (título "Editar <nome>"), id
-  inexistente redireciona para `/` com toast, excluir com modal de confirmação, toasts de
-  sucesso/erro, tela de erro com "Tentar novamente" (simular com a API parada ou rede offline).
-- Ao voltar para a Home, os dados preservados aparecem por ~500 ms antes da recarga terminar
-  (efeito do Activity somado ao atraso artificial do `HttpClient`).
+  validação de nome e e-mail, e-mail duplicado recusado pelo servidor, botão desabilitado sem
+  nome), editar (título "Editar <nome>"), id inexistente mostra "Contato não encontrado", excluir
+  com modal de confirmação, toasts de sucesso/erro, tela de erro com "Tentar novamente" (simular
+  com `docker stop mycontacts-db`).
