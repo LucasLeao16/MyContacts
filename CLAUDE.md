@@ -165,7 +165,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
       `next.config.ts`, testes em `.test.ts(x)`, tipos do domínio derivados do zod (`z.infer`) e das
       linhas do `pg`, `db/seed.mjs` → `.mts`. Ficam como estão: migrations (SQL) e configs que não
       precisam de tipos (ex.: `eslint.config.mjs`).
-- [ ] **12.** README (setup, testes e deploy) (próximo passo).
+- [x] **12.** README (setup, testes e procedimento de deploy, sem publicar o app).
 - [ ] **Opcional:** testes E2E (Playwright).
 
 Observações:
