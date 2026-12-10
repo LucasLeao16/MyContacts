@@ -10,13 +10,20 @@ import {
   updateContactById,
 } from "@/lib/data/contacts";
 import { contactSchema, isValidId } from "@/lib/schemas/contact";
+import type { ActionResult, ContactData } from "@/lib/types";
+
+type ValidationResult =
+  { ok: true; data: ContactData } | { ok: false; error: string };
 
 // Server Actions podem ser chamadas por POST direto, sem passar pelo
-// formulário: o mesmo schema do cliente é aplicado de novo aqui.
-async function validateContact(input, currentId = null) {
+// formulário: a entrada é `unknown` e o mesmo schema do cliente é aplicado de novo.
+async function validateContact(
+  input: unknown,
+  currentId: string | null = null,
+): Promise<ValidationResult> {
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0].message };
+    return { ok: false, error: parsed.error.issues[0].message };
   }
 
   const name = parsed.data.name;
@@ -25,40 +32,45 @@ async function validateContact(input, currentId = null) {
   const categoryId = parsed.data.categoryId || null;
 
   if (categoryId && !(await categoryExists(categoryId))) {
-    return { error: "Categoria inválida" };
+    return { ok: false, error: "Categoria inválida" };
   }
   if (email) {
     const ownerId = await findContactIdByEmail(email);
     if (ownerId && ownerId !== currentId) {
-      return { error: "Este e-mail já está em uso" };
+      return { ok: false, error: "Este e-mail já está em uso" };
     }
   }
 
-  return { data: { name, email, phone, categoryId } };
+  return { ok: true, data: { name, email, phone, categoryId } };
 }
 
-export async function createContactAction(input) {
-  const { data, error } = await validateContact(input);
-  if (error) {
-    return { ok: false, error };
+export async function createContactAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const result = await validateContact(input);
+  if (!result.ok) {
+    return result;
   }
 
-  await insertContact(data);
+  await insertContact(result.data);
   revalidatePath("/");
   return { ok: true };
 }
 
-export async function updateContactAction(id, input) {
+export async function updateContactAction(
+  id: unknown,
+  input: unknown,
+): Promise<ActionResult> {
   if (!isValidId(id)) {
     return { ok: false, error: "Contato não encontrado" };
   }
 
-  const { data, error } = await validateContact(input, id);
-  if (error) {
-    return { ok: false, error };
+  const result = await validateContact(input, id);
+  if (!result.ok) {
+    return result;
   }
 
-  const updatedId = await updateContactById(id, data);
+  const updatedId = await updateContactById(id, result.data);
   if (!updatedId) {
     return { ok: false, error: "Contato não encontrado" };
   }
@@ -68,7 +80,7 @@ export async function updateContactAction(id, input) {
   return { ok: true };
 }
 
-export async function deleteContactAction(id) {
+export async function deleteContactAction(id: unknown): Promise<ActionResult> {
   if (!isValidId(id)) {
     return { ok: false, error: "Contato não encontrado" };
   }
