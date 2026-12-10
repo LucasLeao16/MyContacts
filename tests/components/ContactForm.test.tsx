@@ -1,18 +1,25 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import ContactForm from "@/components/ContactForm";
+import type { Category } from "@/lib/types";
 
-const categories = [
+type ContactFormProps = ComponentProps<typeof ContactForm>;
+
+const categories: Category[] = [
   { id: "c4ca4238-a0b9-4382-8dcc-509a6f75849b", name: "Família" },
   { id: "c81e728d-9d4c-4f63-9f2a-1c2d3e4f5a6b", name: "Trabalho" },
 ];
 
-function renderForm(props = {}) {
+function renderForm(props: Partial<ContactFormProps> = {}) {
   const user = userEvent.setup();
-  const { buttonLabel = "Cadastrar", onSubmit = vi.fn() } = props;
+  const {
+    buttonLabel = "Cadastrar",
+    onSubmit = vi.fn<ContactFormProps["onSubmit"]>(),
+  } = props;
   render(
     <ContactForm
       categories={categories}
@@ -27,7 +34,9 @@ function renderForm(props = {}) {
     name: screen.getByRole("textbox", { name: "Nome" }),
     email: screen.getByRole("textbox", { name: "Email" }),
     phone: screen.getByRole("textbox", { name: "Telefone" }),
-    category: screen.getByRole("combobox", { name: "Categoria" }),
+    category: screen.getByRole<HTMLSelectElement>("combobox", {
+      name: "Categoria",
+    }),
     button: screen.getByRole("button", { name: buttonLabel }),
   };
 }
@@ -95,7 +104,7 @@ describe("ContactForm", () => {
     await user.click(button);
 
     expect(onSubmit).toHaveBeenCalledOnce();
-    expect(onSubmit.mock.calls[0][0]).toEqual({
+    expect(vi.mocked(onSubmit).mock.calls[0][0]).toEqual({
       name: "Maria Silva",
       email: "maria@example.com",
       phone: "(11) 3333-4444",
@@ -122,9 +131,12 @@ describe("ContactForm", () => {
   });
 
   it("desabilita os campos enquanto envia", async () => {
-    let finishSubmit;
+    let finishSubmit = () => {};
     const onSubmit = vi.fn(
-      () => new Promise((resolve) => (finishSubmit = resolve)),
+      () =>
+        new Promise<void>((resolve) => {
+          finishSubmit = resolve;
+        }),
     );
     const { user, name, email, button } = renderForm({ onSubmit });
 

@@ -13,7 +13,7 @@ export default defineConfig({
     // Ambiente node por padrão; testes de componente declaram
     // `// @vitest-environment jsdom` no topo do arquivo.
     environment: "node",
-    setupFiles: ["./tests/setup.mjs"],
-    include: ["tests/**/*.test.{js,jsx}"],
+    setupFiles: ["./tests/setup.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
   },
 });

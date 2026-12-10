@@ -11,7 +11,7 @@ const validContact = {
   categoryId: UUID,
 };
 
-function firstError(input) {
+function firstError(input: unknown) {
   return contactSchema.safeParse(input).error?.issues[0].message;
 }
 

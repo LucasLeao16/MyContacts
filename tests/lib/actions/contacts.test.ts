@@ -38,9 +38,9 @@ const input = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  categoryExists.mockResolvedValue(true);
-  findContactIdByEmail.mockResolvedValue(null);
-  updateContactById.mockResolvedValue(CONTACT_ID);
+  vi.mocked(categoryExists).mockResolvedValue(true);
+  vi.mocked(findContactIdByEmail).mockResolvedValue(null);
+  vi.mocked(updateContactById).mockResolvedValue(CONTACT_ID);
 });
 
 describe("createContactAction", () => {
@@ -86,7 +86,7 @@ describe("createContactAction", () => {
   });
 
   it("recusa categoria inexistente", async () => {
-    categoryExists.mockResolvedValue(false);
+    vi.mocked(categoryExists).mockResolvedValue(false);
 
     await expect(createContactAction(input)).resolves.toEqual({
       ok: false,
@@ -97,7 +97,7 @@ describe("createContactAction", () => {
   });
 
   it("recusa e-mail já usado por outro contato", async () => {
-    findContactIdByEmail.mockResolvedValue(OTHER_ID);
+    vi.mocked(findContactIdByEmail).mockResolvedValue(OTHER_ID);
 
     await expect(createContactAction(input)).resolves.toEqual({
       ok: false,
@@ -109,7 +109,7 @@ describe("createContactAction", () => {
   });
 
   it("propaga erros inesperados do banco", async () => {
-    insertContact.mockRejectedValue(new Error("conexão recusada"));
+    vi.mocked(insertContact).mockRejectedValue(new Error("conexão recusada"));
 
     await expect(createContactAction(input)).rejects.toThrow(
       "conexão recusada",
@@ -134,7 +134,7 @@ describe("updateContactAction", () => {
   });
 
   it("permite manter o próprio e-mail", async () => {
-    findContactIdByEmail.mockResolvedValue(CONTACT_ID);
+    vi.mocked(findContactIdByEmail).mockResolvedValue(CONTACT_ID);
 
     await expect(updateContactAction(CONTACT_ID, input)).resolves.toEqual({
       ok: true,
@@ -142,7 +142,7 @@ describe("updateContactAction", () => {
   });
 
   it("recusa e-mail já usado por outro contato", async () => {
-    findContactIdByEmail.mockResolvedValue(OTHER_ID);
+    vi.mocked(findContactIdByEmail).mockResolvedValue(OTHER_ID);
 
     await expect(updateContactAction(CONTACT_ID, input)).resolves.toEqual({
       ok: false,
@@ -161,7 +161,7 @@ describe("updateContactAction", () => {
   });
 
   it("informa quando o contato não existe", async () => {
-    updateContactById.mockResolvedValue(null);
+    vi.mocked(updateContactById).mockResolvedValue(null);
 
     await expect(updateContactAction(CONTACT_ID, input)).resolves.toEqual({
       ok: false,

@@ -23,7 +23,7 @@
     "db:down": "docker compose down",
     "db:migrate": "node-pg-migrate up -m db/migrations --envPath .env.local",
     "db:migrate:create": "node-pg-migrate create -m db/migrations --migration-file-language sql",
-    "db:seed": "node db/seed.mjs",
+    "db:seed": "node db/seed.mts",
     "db:reset": "docker compose down -v && docker compose up -d --wait && pnpm db:migrate && pnpm db:seed",
     "prepare": "husky"
   },

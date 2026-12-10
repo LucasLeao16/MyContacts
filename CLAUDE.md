@@ -4,7 +4,7 @@ Agenda de contatos com categorias, **full-stack em Next.js**: Server Components 
 direto no servidor e Server Actions fazem as gravações. Não há API REST separada.
 
 Projeto único na raiz do repositório (sem monorepo): Next.js 16 (App Router) + React 19 +
-Tailwind CSS v4, em JavaScript (`.jsx`), com PostgreSQL via driver `pg` (SQL puro, sem ORM).
+Tailwind CSS v4, em TypeScript (`strict`), com PostgreSQL via driver `pg` (SQL puro, sem ORM).
 Gerenciado com pnpm; o `pnpm-workspace.yaml` existe só para configurações do pnpm (`allowBuilds`).
 
 ## Como rodar
@@ -27,14 +27,13 @@ pnpm dev                                    # Next em http://localhost:3000
   histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes;
   `pnpm db:migrate:create <nome>` cria um arquivo novo (`-- Up Migration` / `-- Down Migration`).
   Nunca edite uma migration já aplicada: crie outra. `db/seed.sql` (via `pnpm db:seed`, idempotente)
-  insere as categorias iniciais. `pnpm db:reset` apaga o volume e recria tudo (migrate + seed);
+  insere as categorias iniciais (`db/seed.mts`, executado direto pelo Node, sem compilar). `pnpm db:reset` apaga o volume e recria tudo (migrate + seed);
   `pnpm db:down` para o container. Em produção, rode `db:migrate` e `db:seed` com a `DATABASE_URL`
   do ambiente.
 - **Variáveis:** `DATABASE_URL` (em `.env.local`) é lida só no servidor e em tempo de
   execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
-- **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `format`, `format:check`, `test`,
-  `test:watch`, `db:up`,
-  `db:down`, `db:migrate`, `db:migrate:create`, `db:seed`, `db:reset`.
+- **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `typecheck`, `format`, `format:check`,
+  `test`, `test:watch`, `db:up`, `db:down`, `db:migrate`, `db:migrate:create`, `db:seed`, `db:reset`.
 - **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
 
 ## Arquitetura
@@ -46,33 +45,41 @@ Fluxo de dados: **leitura** em Server Components (`page.jsx` → `lib/data`), **
 Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam as rotas com
 `revalidatePath`.
 
-- `lib/db.js`: pool do `pg` (criado na primeira consulta, guardado no `globalThis` por causa do hot
-  reload) e `query(sql, values)`. Marcado com `server-only`.
-- `lib/data/`: consultas (`contacts.js`, `categories.js`), também `server-only`. Convertem as
-  linhas do banco (snake_case) para o domínio (camelCase, `category: { id, name }`).
-- `lib/schemas/contact.js`: schema **zod** do contato (`contactSchema`) e validação de id
-  (`isValidId`, `z.guid()`), compartilhados entre o formulário e as Server Actions.
-- `lib/actions/contacts.js` (`"use server"`): `createContactAction`, `updateContactAction`,
-  `deleteContactAction`. Reaplicam o `contactSchema` e checam o banco (e-mail único, categoria
+- `lib/types.ts`: tipos do domínio (`Contact`, `Category`, `ContactData`, `OrderBy`, `ActionResult`).
+  Só tipos, então Client Components podem importá-los.
+- `lib/db.ts`: pool do `pg` (criado na primeira consulta, guardado no `globalThis` por causa do hot
+  reload) e `query<Row>(sql, values)`, tipado pela linha esperada. Marcado com `server-only`.
+- `lib/data/`: consultas (`contacts.ts`, `categories.ts`), também `server-only`. Tipam as linhas do
+  banco (`ContactRow`, snake_case) e as convertem para o domínio (camelCase, `category: { id, name }`).
+- `lib/schemas/contact.ts`: schema **zod** do contato (`contactSchema`), o tipo do formulário
+  derivado dele (`ContactFormValues`, via `z.infer`) e validação de id (`isValidId`, `z.guid()`,
+  type guard), compartilhados entre o formulário e as Server Actions.
+- `lib/actions/contacts.ts` (`"use server"`): `createContactAction`, `updateContactAction`,
+  `deleteContactAction`. Recebem a entrada como `unknown` e reaplicam o `contactSchema` e checam o banco (e-mail único, categoria
   existente) porque Server Actions aceitam POST direto. Retornam
   `{ ok: true }` ou `{ ok: false, error }` (mensagem para o toast); erros inesperados são lançados.
-- `app/page.jsx`, `app/new/page.jsx`, `app/edit/[id]/page.jsx`: Server Components que buscam os
+- `app/page.tsx`, `app/new/page.tsx`, `app/edit/[id]/page.tsx`: Server Components que buscam os
   dados dentro de `<Suspense>` e passam para a view cliente ao lado (`HomeView`, `NewContactView`,
   `EditContactView`). A ordenação da Home fica na URL (`?orderBy=desc`); a busca por nome filtra no
-  cliente. Id inválido/inexistente chama `notFound()` (`app/edit/[id]/not-found.jsx`).
-- `app/error.jsx`: erro de renderização (ex.: banco fora do ar) com "Tentar novamente" (`retry()`).
+  cliente. Id inválido/inexistente chama `notFound()` (`app/edit/[id]/not-found.tsx`). Props tipadas com os helpers globais
+  `PageProps<"/rota">` e `LayoutProps<"/">` (gerados por `next typegen`).
+- `app/error.tsx`: erro de renderização (ex.: banco fora do ar) com "Tentar novamente" (`retry()`).
 - `components/`: componentes compartilhados, estilizados só com classes Tailwind. Estilo comum de
-  campos em `components/fieldStyles.js`. `ContactForm` usa **react-hook-form** com
+  campos em `components/fieldStyles.ts`. `ContactForm` usa **react-hook-form** com
   `zodResolver(contactSchema)` (`mode: "onChange"`); recebe `categories` e `defaultValues` por prop;
   para limpá-lo após cadastrar, troque a `key`. `Modal` é um **Radix AlertDialog** (foco preso, Esc,
   animação via `data-state`). Toasts com **sonner**: `toast.success`/`toast.error` de `"sonner"`,
-  visual do tema no `components/Toaster.jsx` (renderizado no layout).
+  visual do tema no `components/Toaster.tsx` (renderizado no layout).
 - `app/globals.css`: tokens do tema no `@theme` (cores `primary`, `danger`, `success`, `gray-*`,
   sombras `shadow-card`/`shadow-toast`, animações `animate-*`) e a utility `spinner`.
-- `utils/formatPhone.js` (máscara), `db/` (migrations e seed). Sem `hooks/` próprios: prefira CSS ou bibliotecas.
-- Sem prop-types: o React 19 não valida mais `propTypes`.
+- `utils/formatPhone.ts` (máscara), `db/` (migrations e seed). Sem `hooks/` próprios: prefira CSS ou bibliotecas.
+- Props tipadas com TypeScript (sem prop-types). Componentes que repassam atributos HTML usam
+  `ComponentProps<"input">` etc.
+- **TypeScript 6.0** (não o 7): o `typescript-eslint` (via `eslint-config-next/typescript`) só
+  suporta TS < 6.1. `pnpm typecheck` roda `next typegen` + `tsc --noEmit`; o `next build` também
+  checa os tipos. `allowJs` desligado: só o `eslint.config.mjs` continua em JS.
 
-**Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
+**Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.ts`):
 
 - Leitura de banco, `params` e `searchParams` sem `"use cache"` precisa de `<Suspense>` acima,
   senão o build falha ("blocking route"). Leitura sem dependência da requisição (ex.: categorias em
@@ -94,14 +101,15 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Idioma: documentação, comentários e **mensagens de commit em português**, no presente
   (ex.: "Atualiza pg para 8.23", "Remove express-async-errors").
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
-- **Testes:** Vitest (`vitest.config.mjs`, setup em `tests/setup.mjs` com jest-dom e `cleanup`).
+- **Testes:** Vitest (`vitest.config.mts`, setup em `tests/setup.ts` com jest-dom e `cleanup`).
   `pnpm test` roda uma vez; `pnpm test:watch` observa. Todos os testes ficam em `tests/`,
-  espelhando a estrutura do código (ex.: `tests/lib/actions/contacts.test.js`), e importam com `@/`. Ambiente `node` por padrão; testes de componente começam com
+  espelhando a estrutura do código (ex.: `tests/lib/actions/contacts.test.ts`), e importam com `@/`. Ambiente `node` por padrão; testes de componente começam com
   `// @vitest-environment jsdom` e usam Testing Library + `user-event`. Server Actions são testadas
-  com `vi.mock` em `lib/data/*` e `next/cache` (sem banco). Componentes `async` (Server Components)
+  com `vi.mock` em `lib/data/*` e `next/cache` (sem banco); use `vi.mocked(fn)` para acessar a API
+  do mock com tipos. Componentes `async` (Server Components)
   não são suportados pelo Vitest: ficam para E2E. Mudanças de interface ainda pedem validação
   manual no navegador (ver "Fluxo de referência" abaixo).
-- **CI:** `.github/workflows/ci.yml` roda lint, `format:check`, testes e build em push na `main` e
+- **CI:** `.github/workflows/ci.yml` roda lint, `typecheck`, `format:check`, testes e build em push na `main` e
   em pull requests.
 - Textos da interface em português.
 - **Lint e formatação:** `pnpm lint` (ESLint) e `pnpm format` / `pnpm format:check`
@@ -127,7 +135,7 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
   alcançar o banco (`DATABASE_URL`). Sem API REST pública: se for preciso, criar Route Handlers em
   `app/api/`.
 - **Stack do web**, igual ao projeto `agentes_ia_tabnews`: Next 16 (App Router), React 19,
-  JavaScript (`.jsx`), ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
+  TypeScript, ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
   Prettier, husky + lint-staged, Vitest.
 - **Estilização do web com Tailwind CSS v4**, no lugar do styled-components. O tema de
   `assets/styles/themes/default.js` vira tokens no `@theme` do `globals.css` (ex.: `bg-primary`).
@@ -152,13 +160,12 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
 - [x] **10.** Testes automatizados com **Vitest**: unitários para `contactSchema`,
       `formatPhone` e as Server Actions (validação, e-mail duplicado, id inválido); componentes com
       Testing Library (`ContactForm`); script `pnpm test` e execução no pre-commit/CI.
-- [ ] **11.** Migrar para **TypeScript** onde possível (próximo passo), depois do Vitest (os testes dão segurança à
+- [x] **11.** Migrar para **TypeScript** onde possível, depois do Vitest (os testes dão segurança à
       migração): `tsconfig.json` no lugar do `jsconfig.json`, `.jsx` → `.tsx`, `.js` → `.ts`,
       `next.config.ts`, testes em `.test.ts(x)`, tipos do domínio derivados do zod (`z.infer`) e das
-      linhas do `pg`, `db/seed.mjs` → `.ts`. Ficam como estão: migrations (SQL) e configs que não
-      precisam de tipos (ex.: `eslint.config.mjs`). Consultar o guia de TypeScript em
-      `node_modules/next/dist/docs/` antes.
-- [ ] **12.** README (setup, testes e deploy).
+      linhas do `pg`, `db/seed.mjs` → `.mts`. Ficam como estão: migrations (SQL) e configs que não
+      precisam de tipos (ex.: `eslint.config.mjs`).
+- [ ] **12.** README (setup, testes e deploy) (próximo passo).
 - [ ] **Opcional:** testes E2E (Playwright).
 
 Observações:
