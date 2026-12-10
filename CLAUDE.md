@@ -122,7 +122,9 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 
 ## Plano de refatoração e atualização de dependências
 
-Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
+Concluído: as fases 0 a 12 foram feitas na branch `refactor/deps` e entraram na `main` pelo PR #1
+(dezembro de 2026). Fica pendente só a fase opcional de testes E2E. Novas mudanças partem da `main`
+em branches próprias, com pull request (o CI precisa passar antes do merge).
 
 ### Decisões tomadas
 
