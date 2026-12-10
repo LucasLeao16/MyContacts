@@ -35,8 +35,8 @@ export default function useHome() {
       try {
         setIsLoading(true);
         const contactsList = await ContactsService.listContacts(
-          orderBy,
           signal,
+          orderBy,
         );
         setHasError(false);
         setContacts(contactsList);
