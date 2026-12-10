@@ -1,4 +1,5 @@
 const CategoriesRepository = require("../repositories/CategoryRepository");
+const isValidUUID = require("../../utils/isValidUUUID");
 class CategoryController {
   async index(request, response) {
     const categories = await CategoriesRepository.findAll();
@@ -12,7 +13,7 @@ class CategoryController {
     }
     const contact = await CategoriesRepository.FindById(id);
     if (!contact) {
-      return response.status(404).json({ error: "User not found!" });
+      return response.status(404).json({ error: "Category not found!" });
     }
     response.json(contact);
   }
