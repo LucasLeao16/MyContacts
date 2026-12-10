@@ -24,7 +24,7 @@ pnpm dev                                    # Next em http://localhost:3000
 - **Banco:** `localhost:5432`, usuário `mycontacts_user`, senha `mycontacts_password`, banco
   `mycontacts` (o container só cria o banco vazio; o usuário só é criado com o volume vazio, então
   mudar as credenciais no `docker-compose.yml` exige `pnpm db:reset`). Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
-  histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes;
+  histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes, `pnpm db:migrate:down` desfaz a última;
   `pnpm db:migrate:create <nome>` cria um arquivo novo (`-- Up Migration` / `-- Down Migration`).
   Nunca edite uma migration já aplicada: crie outra. `db/seed.sql` (via `pnpm db:seed`, idempotente)
   insere as categorias iniciais (`db/seed.mts`, executado direto pelo Node, sem compilar). `pnpm db:reset` apaga o volume e recria tudo (migrate + seed);
@@ -33,7 +33,7 @@ pnpm dev                                    # Next em http://localhost:3000
 - **Variáveis:** `DATABASE_URL` (em `.env.local`) é lida só no servidor e em tempo de
   execução: o build não precisa de banco. Nunca dar prefixo `NEXT_PUBLIC_` a segredos.
 - **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `typecheck`, `format`, `format:check`,
-  `test`, `test:watch`, `db:up`, `db:down`, `db:migrate`, `db:migrate:create`, `db:seed`, `db:reset`.
+  `test`, `test:watch`, `db:up`, `db:down`, `db:migrate`, `db:migrate:down`, `db:migrate:create`, `db:seed`, `db:reset`.
 - **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
 
 ## Arquitetura

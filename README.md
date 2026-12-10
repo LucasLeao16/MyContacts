@@ -45,11 +45,41 @@ banco `mycontacts`). Essas credenciais são só para desenvolvimento.
 | ------------------------------- | ----------------------------------------------------- |
 | `pnpm db:up` / `pnpm db:down`   | Sobe / para o container do PostgreSQL                 |
 | `pnpm db:migrate`               | Aplica as migrations pendentes (`db/migrations/`)     |
+| `pnpm db:migrate:down`          | Desfaz a última migration aplicada                    |
 | `pnpm db:migrate:create <nome>` | Cria uma migration nova em SQL                        |
 | `pnpm db:seed`                  | Insere as categorias iniciais (idempotente)           |
 | `pnpm db:reset`                 | Apaga o volume e recria tudo do zero (migrate + seed) |
 
-Nunca edite uma migration já aplicada: crie outra.
+#### Criando uma migration
+
+As migrations são arquivos SQL em `db/migrations/`, aplicados em ordem pelo nome (que começa com um
+timestamp). O node-pg-migrate registra as já aplicadas na tabela `pgmigrations`, então
+`pnpm db:migrate` só executa as pendentes.
+
+```sh
+pnpm db:migrate:create adiciona-favorito
+# cria db/migrations/<timestamp>_adiciona-favorito.sql
+```
+
+O arquivo tem duas seções: `Up` aplica a mudança e `Down` a desfaz (é o que o
+`pnpm db:migrate:down` executa):
+
+```sql
+-- Up Migration
+ALTER TABLE contacts ADD COLUMN favorite boolean NOT NULL DEFAULT false;
+
+-- Down Migration
+ALTER TABLE contacts DROP COLUMN favorite;
+```
+
+Depois rode `pnpm db:migrate` para aplicá-la. Regras:
+
+- **Nunca edite uma migration já aplicada**: ela não roda de novo, então a mudança não chegaria a
+  quem já a aplicou. Crie outra.
+- Escreva sempre a seção `Down`, para que a migration possa ser desfeita.
+- `pnpm db:migrate:down` desfaz uma migration por vez, a mais recente. Use-o em desenvolvimento
+  para corrigir uma migration que ainda não foi compartilhada (desfaça, edite e aplique de novo).
+  Cuidado: o `Down` pode apagar dados (no exemplo acima, a coluna e seus valores).
 
 ## Testes e qualidade
 
