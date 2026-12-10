@@ -92,7 +92,8 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Idioma: documentação, comentários e **mensagens de commit em português**, no presente
   (ex.: "Atualiza pg para 8.23", "Remove express-async-errors").
 - Um commit por passo lógico, e o app precisa continuar funcionando a cada fase.
-- Não há testes automatizados: validar manualmente no navegador (ver "Fluxo de referência" abaixo).
+- Ainda não há testes automatizados (Vitest planejado na fase 10): validar manualmente no navegador
+  (ver "Fluxo de referência" abaixo).
 - Textos da interface em português.
 - **Lint e formatação:** `pnpm lint` (ESLint) e `pnpm format` / `pnpm format:check`
   (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
@@ -139,8 +140,12 @@ Branch: `refactor/deps`. Atualize o status ao concluir cada fase.
       (formulário e validação compartilhada com as Server Actions), Radix AlertDialog (modal).
 - [x] **9.** Migrations com node-pg-migrate (`db/migrations/`) no lugar do `schema.sql` montado no
       Docker, e `db/seed.sql` com as categorias iniciais. Hooks próprios e `ReactPortal` removidos.
-- [ ] **10.** README (setup + deploy).
-- [ ] **Opcional:** TypeScript, testes (Vitest).
+- [ ] **10.** Testes automatizados com **Vitest** (próximo passo): unitários para `contactSchema`,
+      `formatPhone` e as Server Actions (validação, e-mail duplicado, id inválido); componentes com
+      Testing Library (`ContactForm`); script `pnpm test` e execução no pre-commit/CI. Consultar
+      `node_modules/next/dist/docs/` (guia de testes com Vitest) antes de configurar.
+- [ ] **11.** README (setup, testes e deploy).
+- [ ] **Opcional:** TypeScript, testes E2E (Playwright).
 
 Observações:
 
