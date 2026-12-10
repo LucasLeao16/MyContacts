@@ -18,7 +18,10 @@
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "db:migrate": "node-pg-migrate up -m db/migrations --envPath .env.local",
+    "db:migrate:create": "node-pg-migrate create -m db/migrations --migration-file-language sql",
+    "db:seed": "node db/seed.mjs",
+    "db:reset": "docker compose down -v && docker compose up -d --wait && pnpm db:migrate && pnpm db:seed",
     "prepare": "husky"
   },
   "dependencies": {
@@ -36,11 +39,13 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@tailwindcss/turbopack": "4.3.3",
+    "dotenv": "^18.0.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
+    "node-pg-migrate": "^9.0.1",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3"

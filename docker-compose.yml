@@ -10,9 +10,8 @@ services:
     ports:
       - "5432:5432"
     volumes:
+      # As tabelas são criadas pelas migrations (pnpm db:migrate), não pelo container.
       - db-data:/var/lib/postgresql/data
-      # Executado só na primeira subida (volume vazio)
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U root -d mycontacts"]
       interval: 5s
