@@ -1,6 +1,6 @@
-create database mycontacts;
+-- O banco "mycontacts" é criado pelo docker-compose (POSTGRES_DB).
 
-create extension if not exists"uuid-ossp";
+create extension if not exists "uuid-ossp";
 
 create table if not exists categories (
   id uuid not null unique default uuid_generate_v4(),
