@@ -60,7 +60,7 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
   visual do tema no `components/Toaster.jsx` (renderizado no layout).
 - `app/globals.css`: tokens do tema no `@theme` (cores `primary`, `danger`, `success`, `gray-*`,
   sombras `shadow-card`/`shadow-toast`, animações `animate-*`) e a utility `spinner`.
-- `hooks/` (`useAnimatedUnmount`, `useIsClient`), `utils/formatPhone.js` (máscara), `db/schema.sql`.
+- `utils/formatPhone.js` (máscara), `db/schema.sql`. Sem `hooks/` próprios: prefira CSS ou bibliotecas.
 - Sem prop-types: o React 19 não valida mais `propTypes`.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.mjs`):
@@ -71,13 +71,14 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Páginas não são desmontadas ao navegar: o Next as oculta com `<Activity>` (até 3 rotas). O
   estado de cliente é preservado; estado transitório (ex.: modal aberto) deve ser resetado na
   limpeza de um `useLayoutEffect`. Após uma mutação, `revalidatePath` atualiza as rotas afetadas.
-- O React não oculta conteúdo de portais: o `ReactPortal` se esconde sozinho quando a página fica
-  oculta. Overlays próprios (ex.: `Loader`) devem usar o `ReactPortal`. Overlays de bibliotecas
-  (Radix) usam o portal delas: feche-os na limpeza de um `useLayoutEffect` (como o modal da Home).
+- O React não oculta conteúdo de portais quando a página fica oculta. Overlays próprios não usam
+  portal: `fixed` dentro da página (ex.: `Loader`, animado com `transition-discrete` + `starting:`)
+  é ocultado junto com ela. Overlays de bibliotecas (Radix) usam portal: feche-os na limpeza de um
+  `useLayoutEffect` (como o modal da Home).
 - Regra `react-hooks/set-state-in-effect`: não chame `setState` de forma síncrona no corpo de um
   efeito; atualize em callbacks (`.then`, eventos) ou nos handlers que disparam a ação.
-- Client Components também renderizam no servidor: nada de `document`/`window` no render
-  (use `hooks/useIsClient`).
+- Client Components também renderizam no servidor: nada de `document`/`window` no render (só em
+  efeitos e handlers).
 
 ## Convenções
 
