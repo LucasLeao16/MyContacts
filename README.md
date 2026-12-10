@@ -9,7 +9,7 @@ Server Actions fazem as gravações. Não há API REST separada, então é um ú
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components) + React 19, em **TypeScript**
 - [Tailwind CSS v4](https://tailwindcss.com) para estilos
-- **PostgreSQL 17** via driver [`pg`](https://node-postgres.com) (SQL puro, sem ORM), migrations com
+- **PostgreSQL 19** via driver [`pg`](https://node-postgres.com) (SQL puro, sem ORM), migrations com
   [node-pg-migrate](https://salsita.github.io/node-pg-migrate)
 - [zod](https://zod.dev) + [react-hook-form](https://react-hook-form.com) para o formulário, com a
   mesma validação no cliente e no servidor
@@ -30,7 +30,7 @@ Server Actions fazem as gravações. Não há API REST separada, então é um ú
 ```sh
 pnpm install
 cp .env.example .env.local   # DATABASE_URL do banco local
-pnpm db:up                   # sobe o PostgreSQL 17 via docker compose
+pnpm db:up                   # sobe o PostgreSQL 19 via docker compose
 pnpm db:migrate              # cria/atualiza as tabelas
 pnpm db:seed                 # insere as categorias iniciais
 pnpm dev                     # http://localhost:3000
@@ -38,6 +38,13 @@ pnpm dev                     # http://localhost:3000
 
 O banco local fica em `localhost:5432` (usuário `mycontacts_user`, senha `mycontacts_password`,
 banco `mycontacts`). Essas credenciais são só para desenvolvimento.
+
+Os ids são UUID v7 (`uuidv7()`, nativo do PostgreSQL 18+): começam com o instante de criação, então
+saem em ordem.
+
+> **Atualizando de uma versão anterior do projeto (PostgreSQL 17):** o formato dos dados muda entre
+> versões maiores do PostgreSQL, então o volume antigo não serve para o novo. Rode `pnpm db:reset`
+> (apaga os dados locais e recria tudo).
 
 ### Banco de dados
 
@@ -121,7 +128,7 @@ tests/            testes do Vitest
 
 O projeto não está publicado, mas o procedimento para colocá-lo no ar é este:
 
-1. **Banco:** crie um PostgreSQL gerenciado (Neon, Supabase, RDS, Railway etc.) e obtenha a URL de
+1. **Banco:** crie um PostgreSQL **18 ou superior** (o projeto usa `uuidv7()`), gerenciado (Neon, Supabase, RDS, Railway etc.) e obtenha a URL de
    conexão. Serviços gerenciados costumam exigir SSL: acrescente `?sslmode=require` à URL se for o
    caso.
 2. **Tabelas e dados iniciais:** rode as migrations e o seed apontando para esse banco, uma vez
