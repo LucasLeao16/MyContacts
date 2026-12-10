@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 
 import Header from "@/components/Header";
@@ -10,12 +11,12 @@ const sora = Sora({
   subsets: ["latin"],
 });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "MyContacts",
   description: "Agenda de contatos com categorias",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${sora.variable} antialiased`}>
       <body>

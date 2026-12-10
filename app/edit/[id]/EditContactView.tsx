@@ -2,10 +2,18 @@
 
 import ContactForm from "@/components/ContactForm";
 import { updateContactAction } from "@/lib/actions/contacts";
+import type { ContactFormValues } from "@/lib/schemas/contact";
+import type { Category, Contact } from "@/lib/types";
 import { toast } from "sonner";
 
-export default function EditContactView({ contact, categories }) {
-  async function handleSubmit(values) {
+export default function EditContactView({
+  contact,
+  categories,
+}: {
+  contact: Contact;
+  categories: Category[];
+}) {
+  async function handleSubmit(values: ContactFormValues) {
     try {
       const result = await updateContactAction(contact.id, values);
       if (!result.ok) {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,7 +8,7 @@ import { getCategories } from "@/lib/data/categories";
 
 import NewContactView from "./NewContactView";
 
-export const metadata = { title: "Novo contato | MyContacts" };
+export const metadata: Metadata = { title: "Novo contato | MyContacts" };
 
 export default function Page() {
   return (

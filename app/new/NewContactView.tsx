@@ -4,13 +4,19 @@ import { useState } from "react";
 
 import ContactForm from "@/components/ContactForm";
 import { createContactAction } from "@/lib/actions/contacts";
+import type { ContactFormValues } from "@/lib/schemas/contact";
+import type { Category } from "@/lib/types";
 import { toast } from "sonner";
 
-export default function NewContactView({ categories }) {
+export default function NewContactView({
+  categories,
+}: {
+  categories: Category[];
+}) {
   // Trocar a key remonta o formulário, limpando os campos após o cadastro.
   const [formKey, setFormKey] = useState(0);
 
-  async function handleSubmit(contact) {
+  async function handleSubmit(contact: ContactFormValues) {
     try {
       const result = await createContactAction(contact);
       if (!result.ok) {

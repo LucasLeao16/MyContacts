@@ -1,4 +1,12 @@
-export default function InputSearch({ value, onChange }) {
+import type { ChangeEventHandler } from "react";
+
+export default function InputSearch({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+}) {
   return (
     <input
       type="search"

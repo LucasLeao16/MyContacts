@@ -5,13 +5,21 @@ import { memo } from "react";
 import arrow from "@/assets/icons/arrow.svg";
 import edit from "@/assets/icons/edit.svg";
 import trash from "@/assets/icons/trash.svg";
+import type { Contact, OrderBy } from "@/lib/types";
+
+type ContactsListProps = {
+  filteredContacts: Contact[];
+  orderBy: OrderBy;
+  onToggleOrderBy: () => void;
+  onDeleteContact: (contact: Contact) => void;
+};
 
 function ContactsList({
   filteredContacts,
   orderBy,
   onToggleOrderBy,
   onDeleteContact,
-}) {
+}: ContactsListProps) {
   if (filteredContacts.length === 0) {
     return null;
   }

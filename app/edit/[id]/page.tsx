@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -9,9 +10,9 @@ import { isValidId } from "@/lib/schemas/contact";
 
 import EditContactView from "./EditContactView";
 
-export const metadata = { title: "Editar contato | MyContacts" };
+export const metadata: Metadata = { title: "Editar contato | MyContacts" };
 
-export default function Page({ params }) {
+export default function Page({ params }: PageProps<"/edit/[id]">) {
   // O id só é conhecido na requisição: o conteúdo é transmitido dentro do Suspense.
   return (
     <Suspense
@@ -27,7 +28,11 @@ export default function Page({ params }) {
   );
 }
 
-async function EditContact({ params }) {
+async function EditContact({
+  params,
+}: {
+  params: PageProps<"/edit/[id]">["params"];
+}) {
   const { id } = await params;
   if (!isValidId(id)) {
     notFound();

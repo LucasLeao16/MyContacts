@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-export default function HomeHeader({ qtyOfContacts, qtyOfFilteredContacts }) {
+export default function HomeHeader({
+  qtyOfContacts,
+  qtyOfFilteredContacts,
+}: {
+  qtyOfContacts: number;
+  qtyOfFilteredContacts: number;
+}) {
   const hasContacts = qtyOfContacts > 0;
 
   return (

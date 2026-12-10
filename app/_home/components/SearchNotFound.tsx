@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import magnifierQuestion from "@/assets/icons/magnifier-question.svg";
 
-export default function SearchNotFound({ searchTerm }) {
+export default function SearchNotFound({ searchTerm }: { searchTerm: string }) {
   return (
     <div className="mt-4 flex items-start">
       <Image src={magnifierQuestion} alt="" />

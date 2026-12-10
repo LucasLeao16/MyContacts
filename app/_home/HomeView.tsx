@@ -12,6 +12,7 @@ import {
 import Loader from "@/components/Loader";
 import Modal from "@/components/Modal";
 import { deleteContactAction } from "@/lib/actions/contacts";
+import type { Contact, OrderBy } from "@/lib/types";
 import { toast } from "sonner";
 
 import ContactsList from "./components/ContactsList";
@@ -20,14 +21,21 @@ import HomeHeader from "./components/HomeHeader";
 import InputSearch from "./components/InputSearch";
 import SearchNotFound from "./components/SearchNotFound";
 
-export default function HomeView({ contacts, orderBy }) {
+export default function HomeView({
+  contacts,
+  orderBy,
+}: {
+  contacts: Contact[];
+  orderBy: OrderBy;
+}) {
   const router = useRouter();
   const [isChangingOrder, startOrderTransition] = useTransition();
   const [isDeleting, startDeleteTransition] = useTransition();
   const [searchTerm, setSearchTerm] = useState("");
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const [contactBeingDeleted, setContactBeingDeleted] = useState(null);
+  const [contactBeingDeleted, setContactBeingDeleted] =
+    useState<Contact | null>(null);
 
   const filteredContacts = useMemo(
     () =>
@@ -52,12 +60,16 @@ export default function HomeView({ contacts, orderBy }) {
     });
   }
 
-  function handleDeleteContact(contact) {
+  function handleDeleteContact(contact: Contact) {
     setContactBeingDeleted(contact);
     setIsDeleteModalVisible(true);
   }
 
   function handleConfirmDeleteContact() {
+    if (!contactBeingDeleted) {
+      return;
+    }
+
     startDeleteTransition(async () => {
       try {
         const result = await deleteContactAction(contactBeingDeleted.id);
