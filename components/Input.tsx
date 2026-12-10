@@ -1,6 +1,14 @@
+import type { ComponentProps } from "react";
+
 import { fieldBase, fieldError } from "./fieldStyles";
 
-export default function Input({ error = false, className = "", ...props }) {
+type InputProps = ComponentProps<"input"> & { error?: boolean };
+
+export default function Input({
+  error = false,
+  className = "",
+  ...props
+}: InputProps) {
   return (
     <input
       aria-invalid={error || undefined}

@@ -1,12 +1,24 @@
 "use client";
 
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 import Button from "./Button";
 
 // Diálogo de confirmação com Radix: foco preso no diálogo, Esc fecha e o foco
 // volta para o botão que o abriu. As animações de saída usam data-state.
+type ModalProps = {
+  danger?: boolean;
+  visible: boolean;
+  isLoading?: boolean;
+  title: string;
+  children: ReactNode;
+  cancelLabel?: string;
+  confirmLabel?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
+
 export default function Modal({
   danger = false,
   visible,
@@ -17,12 +29,12 @@ export default function Modal({
   confirmLabel = "Confirmar",
   onCancel,
   onConfirm,
-}) {
+}: ModalProps) {
   // Sem AlertDialog.Trigger (o modal é controlado por estado), o Radix não sabe
   // para onde devolver o foco: guarda o elemento focado ao abrir.
-  const returnFocusRef = useRef(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  function handleOpenChange(open) {
+  function handleOpenChange(open: boolean) {
     if (!open && !isLoading) {
       onCancel();
     }
@@ -33,9 +45,14 @@ export default function Modal({
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-[5px] data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <AlertDialog.Content
-          onEscapeKeyDown={(event) => isLoading && event.preventDefault()}
+          onEscapeKeyDown={(event) => {
+            if (isLoading) {
+              event.preventDefault();
+            }
+          }}
           onOpenAutoFocus={() => {
-            returnFocusRef.current = document.activeElement;
+            returnFocusRef.current =
+              document.activeElement as HTMLElement | null;
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();

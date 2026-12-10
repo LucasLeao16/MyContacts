@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import arrow from "@/assets/icons/arrow.svg";
 
-export default function PageHeader({ title }) {
+export default function PageHeader({ title }: { title: string }) {
   return (
     <header className="mb-6">
       <Link href="/" className="flex items-center">

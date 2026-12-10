@@ -3,7 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { contactSchema } from "@/lib/schemas/contact";
+import { contactSchema, type ContactFormValues } from "@/lib/schemas/contact";
+import type { Category } from "@/lib/types";
 import formatPhone from "@/utils/formatPhone";
 
 import Button from "../Button";
@@ -11,13 +12,26 @@ import FormGroup from "../FormGroup";
 import Input from "../Input";
 import Select from "../Select";
 
+type ContactFormProps = {
+  categories: Category[];
+  // Na edição, os valores vêm do banco: campos opcionais podem ser null.
+  defaultValues?: {
+    name: string;
+    email: string | null;
+    phone: string | null;
+    categoryId: string | null;
+  };
+  buttonLabel: string;
+  onSubmit: (values: ContactFormValues) => void | Promise<void>;
+};
+
 // As categorias vêm do Server Component da página; defaultValues preenche a edição.
 export default function ContactForm({
   categories,
   defaultValues,
   buttonLabel,
   onSubmit,
-}) {
+}: ContactFormProps) {
   const {
     register,
     handleSubmit,

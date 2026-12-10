@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { Toaster as SonnerToaster } from "sonner";
 
 import checkCircleIcon from "@/assets/icons/check-circle.svg";
@@ -14,7 +15,7 @@ export default function Toaster() {
       offset={48}
       duration={5000}
       // Área de até 480px; cada toast ocupa só a largura do texto, centralizado.
-      style={{ "--width": "480px" }}
+      style={{ "--width": "480px" } as CSSProperties}
       icons={{
         success: <Image src={checkCircleIcon} alt="" />,
         error: <Image src={xCircleIcon} alt="" />,

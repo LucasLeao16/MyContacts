@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import Spinner from "./Spinner";
 
 const variants = {
@@ -5,6 +7,16 @@ const variants = {
     "bg-primary enabled:hover:bg-primary-light enabled:active:bg-primary-dark",
   danger:
     "bg-danger enabled:hover:bg-danger-light enabled:active:bg-danger-dark",
+};
+
+type ButtonProps = {
+  type?: "button" | "submit";
+  disabled?: boolean;
+  isLoading?: boolean;
+  danger?: boolean;
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
 };
 
 export default function Button({
@@ -15,7 +27,7 @@ export default function Button({
   className = "",
   children,
   onClick,
-}) {
+}: ButtonProps) {
   return (
     <button
       type={type}

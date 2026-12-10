@@ -3,11 +3,17 @@ import Image from "next/image";
 import sad from "@/assets/icons/sad.svg";
 import Button from "@/components/Button";
 
+type ErrorStatusProps = {
+  message: string;
+  onTryAgain: () => void;
+  isRetrying?: boolean;
+};
+
 export default function ErrorStatus({
   message,
   onTryAgain,
   isRetrying = false,
-}) {
+}: ErrorStatusProps) {
   return (
     <div className="mt-4 flex items-center">
       <Image src={sad} alt="" />

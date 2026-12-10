@@ -1,10 +1,18 @@
+import type { ReactNode } from "react";
+
 import Spinner from "./Spinner";
+
+type FormGroupProps = {
+  children: ReactNode;
+  error?: string | null;
+  isLoading?: boolean;
+};
 
 export default function FormGroup({
   children,
   error = null,
   isLoading = false,
-}) {
+}: FormGroupProps) {
   return (
     <div>
       <div className="relative">
