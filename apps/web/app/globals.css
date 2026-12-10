@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* Tokens do tema (antes em assets/styles/themes/default.js do CRA) */
+@theme {
+  --font-sans: var(--font-sora), sans-serif;
+
+  --color-background: #f6f5fc;
+
+  --color-primary-lighter: #e0e3ff;
+  --color-primary-light: #6674f4;
+  --color-primary: #5061fc;
+  --color-primary-dark: #3346f0;
+
+  --color-gray-900: #222222;
+  --color-gray-200: #bcbcbc;
+  --color-gray-100: #e6e6e6;
+
+  --color-danger-light: #f97171;
+  --color-danger: #fc5050;
+  --color-danger-dark: #f63131;
+
+  --color-success: #51ca73;
+
+  --shadow-card: 0px 4px 10px rgba(0, 0, 0, 0.04);
+  --shadow-toast: 0px 20px 20px -16px rgba(0, 0, 0, 0.25);
+
+  --animate-fade-in: fade-in 0.3s;
+  --animate-fade-out: fade-out 0.2s forwards;
+  --animate-scale-in: scale-in 0.3s;
+  --animate-scale-out: scale-out 0.2s forwards;
+  --animate-message-in: message-in 0.4s;
+  --animate-message-out: message-out 0.2s forwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes scale-in {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+  @keyframes scale-out {
+    from { transform: scale(1); }
+    to { transform: scale(0); }
+  }
+  @keyframes message-in {
+    from { opacity: 0; transform: translateY(100px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes message-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(100px); }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-base text-gray-900;
+  }
+}
+
+/*
+ * Spinner de pontos: as sombras múltiplas não cabem em classes utilitárias.
+ * Tamanho = font-size do elemento; cor = color (currentColor).
+ */
+@utility spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  transform: translateZ(0);
+  animation:
+    spinner-load 1.7s infinite ease,
+    spinner-round 1.7s infinite ease;
+}
+
+@keyframes spinner-load {
+  0%,
+  5%,
+  95%,
+  100% {
+    box-shadow: 0 -0.83em 0 -0.4em, 0 -0.83em 0 -0.42em, 0 -0.83em 0 -0.44em, 0 -0.83em 0 -0.46em, 0 -0.83em 0 -0.477em;
+  }
+  10%,
+  59% {
+    box-shadow: 0 -0.83em 0 -0.4em, -0.087em -0.825em 0 -0.42em, -0.173em -0.812em 0 -0.44em, -0.256em -0.789em 0 -0.46em, -0.297em -0.775em 0 -0.477em;
+  }
+  20% {
+    box-shadow: 0 -0.83em 0 -0.4em, -0.338em -0.758em 0 -0.42em, -0.555em -0.617em 0 -0.44em, -0.671em -0.488em 0 -0.46em, -0.749em -0.34em 0 -0.477em;
+  }
+  38% {
+    box-shadow: 0 -0.83em 0 -0.4em, -0.377em -0.74em 0 -0.42em, -0.645em -0.522em 0 -0.44em, -0.775em -0.297em 0 -0.46em, -0.82em -0.09em 0 -0.477em;
+  }
+}
+
+@keyframes spinner-round {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

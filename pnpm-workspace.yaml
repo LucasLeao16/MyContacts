@@ -1,2 +1,8 @@
 packages:
   - apps/*
+
+# Dependências com scripts de build (postinstall). false = não executar.
+# sharp só é necessário para otimização de imagens raster no next/image.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
