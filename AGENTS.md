@@ -4,10 +4,11 @@ Agenda de contatos em **Next.js full-stack** (Server Components + Server Actions
 em TypeScript, gerenciada com **pnpm** (nunca `npm install`).
 
 **Leia o `CLAUDE.md` antes de começar:** ele é a referência do projeto (como rodar, arquitetura,
-armadilhas do Next 16 com Cache Components, convenções e o plano de fases). O `README.md` cobre
+armadilhas do Next 16 com Cache Components, convenções e o histórico do plano de refatoração). O `README.md` cobre
 setup, migrations, testes e deploy.
 
-Antes de concluir uma mudança, rode `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
+Antes de concluir uma mudança, rode `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`
+e `pnpm build` (o mesmo que o CI). Mudanças saem da `main` em uma branch própria, com pull request.
 Documentação, comentários, textos da interface e mensagens de commit são em português.
 
 Os blocos abaixo são gerados e mantidos pelo próprio Next (`next dev`): não os edite.

@@ -93,7 +93,7 @@ Depois rode `pnpm db:migrate` para aplicá-la. Regras:
 ```sh
 pnpm test          # roda os testes uma vez
 pnpm test:watch    # modo watch
-pnpm lint          # ESLint
+pnpm lint          # ESLint (lint:fix corrige o que der)
 pnpm typecheck     # tipos do Next (next typegen) + tsc
 pnpm format        # Prettier (format:check só verifica)
 ```
