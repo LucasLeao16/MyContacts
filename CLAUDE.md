@@ -15,7 +15,7 @@ a versão fica fixada em `packageManager` no `package.json` da raiz).
 ```sh
 pnpm install
 cp .env.example .env.local
-pnpm db:up                                  # PostgreSQL 17 via docker compose
+pnpm db:up                                  # PostgreSQL 19 via docker compose
 pnpm db:migrate                             # cria/atualiza as tabelas
 pnpm db:seed                                # categorias iniciais
 pnpm dev                                    # Next em http://localhost:3000
@@ -23,7 +23,9 @@ pnpm dev                                    # Next em http://localhost:3000
 
 - **Banco:** `localhost:5432`, usuário `mycontacts_user`, senha `mycontacts_password`, banco
   `mycontacts` (o container só cria o banco vazio; o usuário só é criado com o volume vazio, então
-  mudar as credenciais no `docker-compose.yml` exige `pnpm db:reset`). Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
+  mudar as credenciais no `docker-compose.yml` exige `pnpm db:reset`, assim como trocar a versão maior
+  do PostgreSQL, que muda o formato dos dados). Ids são `uuid` com default `uuidv7()` (nativo desde
+  o PostgreSQL 18, sem extensão) e chave primária. Tabelas via **migrations** em SQL puro (`db/migrations/`, node-pg-migrate,
   histórico na tabela `pgmigrations`): `pnpm db:migrate` aplica as pendentes, `pnpm db:migrate:down` desfaz a última;
   `pnpm db:migrate:create <nome>` cria um arquivo novo (`-- Up Migration` / `-- Down Migration`).
   Nunca edite uma migration já aplicada: crie outra. `db/seed.sql` (via `pnpm db:seed`, idempotente)

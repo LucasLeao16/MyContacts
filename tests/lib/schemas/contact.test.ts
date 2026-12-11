@@ -62,8 +62,9 @@ describe("contactSchema", () => {
 });
 
 describe("isValidId", () => {
-  it("aceita UUID", () => {
+  it("aceita UUID v4 e v7 (ids antigos e novos do banco)", () => {
     expect(isValidId(UUID)).toBe(true);
+    expect(isValidId("01a26265-1758-734d-83ea-c045d4017120")).toBe(true);
   });
 
   it("recusa valores que não são UUID", () => {

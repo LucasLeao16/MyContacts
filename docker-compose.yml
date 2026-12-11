@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: mycontacts-db
     restart: unless-stopped
     environment:
@@ -11,7 +11,9 @@ services:
       - "5432:5432"
     volumes:
       # As tabelas são criadas pelas migrations (pnpm db:migrate), não pelo container.
-      - db-data:/var/lib/postgresql/data
+      # Desde o PostgreSQL 18 a imagem guarda os dados em /var/lib/postgresql/<versão>/docker:
+      # monte o diretório pai. Trocar de versão maior exige pnpm db:reset (o formato muda).
+      - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mycontacts_user -d mycontacts"]
       interval: 5s
