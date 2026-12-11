@@ -37,6 +37,11 @@ pnpm dev                                    # Next em http://localhost:3000
 - **Scripts:** `dev`, `build`, `start`, `lint`, `lint:fix`, `typecheck`, `format`, `format:check`,
   `test`, `test:watch`, `db:up`, `db:down`, `db:migrate`, `db:migrate:down`, `db:migrate:create`, `db:seed`, `db:reset`.
 - **Dependências:** `pnpm add <pacote>` (ou `-D` para dev). Nunca usar `npm install`.
+  O pnpm recusa versões publicadas há pouco tempo (`minimumReleaseAge`): não contorne com
+  `minimumReleaseAgeExclude`, espere ou use a versão anterior. Versões que ficam para trás de
+  propósito: TypeScript 6.0 (ver abaixo) e `@types/node` 24, que acompanha o Node mínimo usado no CI.
+  ESLint 10 com `overrides` de peer dependency no `pnpm-workspace.yaml` para plugins do
+  `eslint-config-next` que ainda não declaram suporte a ele.
 
 ## Arquitetura
 
@@ -78,7 +83,7 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Props tipadas com TypeScript (sem prop-types). Componentes que repassam atributos HTML usam
   `ComponentProps<"input">` etc.
 - **TypeScript 6.0** (não o 7): o `typescript-eslint` (via `eslint-config-next/typescript`) só
-  suporta TS < 6.1. `pnpm typecheck` roda `next typegen` + `tsc --noEmit`; o `next build` também
+  suporta TS < 6.1. O TS 7 também não oferece a API JS que ele usa. `pnpm typecheck` roda `next typegen` + `tsc --noEmit`; o `next build` também
   checa os tipos. `allowJs` desligado: só o `eslint.config.mjs` continua em JS.
 
 **Armadilhas do Next 16 com Cache Components** (`cacheComponents: true` no `next.config.ts`):
