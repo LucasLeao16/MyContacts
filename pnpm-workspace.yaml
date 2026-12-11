@@ -5,3 +5,12 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# O ESLint 9 está fora de suporte. eslint-plugin-react, -import e -jsx-a11y (usados pelo
+# eslint-config-next) ainda não declaram suporte ao ESLint 10, mas funcionam: as regras deles
+# foram verificadas com violações de teste. Estes overrides ampliam só a faixa de peer dependency
+# deles para incluir o 10. Remova quando os plugins declararem ^10.
+overrides:
+  "eslint-plugin-react>eslint:peer": "^9.7 || ^10"
+  "eslint-plugin-import>eslint:peer": "^9 || ^10"
+  "eslint-plugin-jsx-a11y>eslint:peer": "^9 || ^10"
