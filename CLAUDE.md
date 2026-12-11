@@ -5,7 +5,8 @@ direto no servidor e Server Actions fazem as gravações. Não há API REST sepa
 
 Projeto único na raiz do repositório (sem monorepo): Next.js 16 (App Router) + React 19 +
 Tailwind CSS v4, em TypeScript (`strict`), com PostgreSQL via driver `pg` (SQL puro, sem ORM).
-Gerenciado com pnpm; o `pnpm-workspace.yaml` existe só para configurações do pnpm (`allowBuilds`).
+Gerenciado com pnpm; o `pnpm-workspace.yaml` existe só para configurações do pnpm (`allowBuilds`
+e `overrides` de peer dependency).
 
 ## Como rodar
 
@@ -48,7 +49,7 @@ pnpm dev                                    # Next em http://localhost:3000
 > O Next 16.5 tem APIs e convenções diferentes das versões antigas: antes de usar algo do Next,
 > consulte `node_modules/next/dist/docs/` (veja `AGENTS.md`).
 
-Fluxo de dados: **leitura** em Server Components (`page.jsx` → `lib/data`), **escrita** em Server
+Fluxo de dados: **leitura** em Server Components (`page.tsx` → `lib/data`), **escrita** em Server
 Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam as rotas com
 `revalidatePath`.
 
@@ -121,8 +122,9 @@ Actions (`lib/actions`) chamadas pelos Client Components, que depois revalidam a
 - Textos da interface em português.
 - **Lint e formatação:** `pnpm lint` (ESLint) e `pnpm format` / `pnpm format:check`
   (Prettier, config única na raiz com `prettier-plugin-tailwindcss`, que ordena as classes).
-  ESLint em `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` + `eslint-config-prettier`).
-  Parâmetros não usados começam com `_` (ex.: `_next`).
+  ESLint 10 em `eslint.config.mjs` (`@eslint/js` + `eslint-config-next` com `core-web-vitals` e
+  `typescript` + `eslint-config-prettier`). Parâmetros, variáveis e erros de `catch` sem uso
+  começam com `_` (ex.: `_event`): a regra `@typescript-eslint/no-unused-vars` os ignora.
 - **Hook de pre-commit** (husky): `lint-staged` roda ESLint `--fix` + Prettier só nos arquivos
   staged e `vitest related` (testes que dependem deles), configurado no `.lintstagedrc.json`. Não pule o hook com `--no-verify`.
 - Fim de linha LF em todo o repositório (`.gitattributes`).
@@ -144,7 +146,7 @@ em branches próprias, com pull request (o CI precisa passar antes do merge).
   alcançar o banco (`DATABASE_URL`). Sem API REST pública: se for preciso, criar Route Handlers em
   `app/api/`.
 - **Stack do web**, igual ao projeto `agentes_ia_tabnews`: Next 16 (App Router), React 19,
-  TypeScript, ESLint 9 flat config (`eslint-config-next` + `eslint-config-prettier`),
+  TypeScript, ESLint flat config (`eslint-config-next` + `eslint-config-prettier`),
   Prettier, husky + lint-staged, Vitest.
 - **Estilização do web com Tailwind CSS v4**, no lugar do styled-components. O tema de
   `assets/styles/themes/default.js` vira tokens no `@theme` do `globals.css` (ex.: `bg-primary`).
